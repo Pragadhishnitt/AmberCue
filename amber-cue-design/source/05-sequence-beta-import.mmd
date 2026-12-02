@@ -1,0 +1,33 @@
+sequenceDiagram
+    autonumber
+    actor PM as Project manager
+    participant UI as React
+    participant A as Mock Amber
+    participant F as Source storage
+    participant DB as PostgreSQL
+    participant G as Portkey
+    PM->>UI: Upload Beta purchase order and schedule
+    UI->>A: uploadImport(PDF, CSV, idempotency key)
+    A->>F: Preserve validated originals
+    A->>DB: Commit Beta import, run and source metadata
+    A-->>UI: 202 with import_id and run_id
+    A->>F: Read pages and CSV rows with source locators
+    A->>G: Request draft records via saved ingestion Config
+    G-->>A: Candidate fields and evidence references
+    A->>A: Validate types, excerpts and project references
+    A->>DB: Save editable draft, conflicts and open questions
+    A-->>UI: import.ready via SSE
+    UI->>A: getImport
+    A-->>UI: Draft, sources and version
+    PM->>UI: Correct a mapping and review the draft
+    UI->>A: editDraft(full draft, expected_version)
+    A-->>UI: Saved draft with newer version
+    UI->>A: confirmImport(expected_version, idempotency key)
+    alt Submitted version is stale
+        A-->>UI: 409 and current version
+    else Version matches
+        A->>DB: Save confirmation run
+        A-->>UI: 202 with run_id
+        A->>DB: Revalidate, publish reviewed Beta revision and event
+        A-->>UI: import.confirmed, then refresh Beta
+    end

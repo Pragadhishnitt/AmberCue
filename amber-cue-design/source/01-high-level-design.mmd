@@ -1,0 +1,16 @@
+flowchart TB
+    PM["Project manager"] --> UI["React workspace"]
+    EXT["External MCP client"]
+    subgraph Backend["One Python service"]
+        A["Mock Amber · /api/v1"]
+        C["Four Cue specialists · /mcp"]
+        A <-->|"Scoped MCP calls and results"| C
+    end
+    UI <-->|"HTTP session · SSE or polling"| A
+    EXT <-->|"Project token · Streamable HTTP"| C
+    A <-->|"Project state and events"| DB[("PostgreSQL")]
+    C -->|"Scoped reads"| DB
+    A <-->|"PDF and CSV originals"| FILES["Persistent file storage"]
+    A -->|"Import proposals"| GW["Portkey · saved Config IDs"]
+    C -->|"Evidence extraction and wording"| GW
+    GW --> PROVIDER["Configured model providers"]

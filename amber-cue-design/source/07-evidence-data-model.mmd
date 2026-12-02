@@ -1,0 +1,17 @@
+erDiagram
+    WORKSPACE ||--o{ PROJECT : owns
+    PROJECT ||--o{ EQUIPMENT : tracks
+    PROJECT ||--o{ SOURCE_REF : scopes
+    PROJECT ||--o{ CLAIM : stores
+    SOURCE_REF }o--o{ CLAIM : supports
+    EQUIPMENT o|--o{ CLAIM : identifies
+    PROJECT ||--o{ FINDING : contains
+    EQUIPMENT o|--o{ FINDING : concerns
+    SOURCE_REF }o--o{ FINDING : supports
+    FINDING ||--o{ RECOMMENDATION : informs
+    RECOMMENDATION ||--o{ FOLLOW_UP : proposes
+    FINDING ||--o{ REVIEW : raises
+    FOLLOW_UP o|--o{ REVIEW : may_require
+    PROJECT ||--o{ RUN : schedules
+    PROJECT ||--o{ EVENT : logs
+    RUN o|--o{ EVENT : produces

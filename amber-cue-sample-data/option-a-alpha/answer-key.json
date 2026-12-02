@@ -1,0 +1,85 @@
+{
+  "opening_forecast": {
+    "project_id": "alpha",
+    "equipment_id": "CH-01",
+    "as_of": "2026-12-01T09:00:00+05:30",
+    "evidence_revision": 7,
+    "status": "insufficient_evidence",
+    "earliest": null,
+    "latest": null,
+    "assumptions": [],
+    "missing_inputs": [
+      "Confirmed dispatch or arrival date"
+    ],
+    "source_ids": [
+      "mail-friday",
+      "crane-row",
+      "order-contact"
+    ],
+    "confidence": 0.91,
+    "review_reason": null
+  },
+  "opening_issue": {
+    "finding": {
+      "id": "crane-issue",
+      "project_id": "alpha",
+      "equipment_id": "CH-01",
+      "activity": "Friday crane lift",
+      "decision_deadline": "2026-12-02T12:00:00+05:30",
+      "facts": [
+        "The booking can be changed until Wednesday noon."
+      ],
+      "missing": [
+        "Meaning of Friday"
+      ],
+      "reason": "The crane decision expires before delivery is confirmed.",
+      "rank": 1,
+      "source_ids": [
+        "mail-friday",
+        "crane-row",
+        "order-contact",
+        "crane-time"
+      ],
+      "evidence_revision": 7,
+      "confidence": 0.94,
+      "review_reason": null
+    },
+    "recommendation": {
+      "id": "rec-1",
+      "project_id": "alpha",
+      "finding_id": "crane-issue",
+      "equipment_id": "CH-01",
+      "action": "ask",
+      "recipient_id": "supplier-4",
+      "draft": "Will CH-01 arrive before Friday’s lift or leave the factory on Friday?",
+      "decision_supported": "Reschedule or keep crane booking",
+      "decision_deadline": "2026-12-02T12:00:00+05:30",
+      "source_ids": [
+        "mail-friday",
+        "crane-row",
+        "order-contact",
+        "crane-time"
+      ],
+      "confidence": 0.91,
+      "confidence_reason": "The order and contact match; the delivery milestone is unclear.",
+      "evidence_revision": 7,
+      "review_reason": null
+    },
+    "follow_up": {
+      "id": "fu-1",
+      "project_id": "alpha",
+      "recommendation_id": "rec-1",
+      "status": "awaiting_approval",
+      "approval_reason": "workspace_auto_follow_ups_off",
+      "version": 1,
+      "evidence_revision": 7
+    },
+    "review_id": "review-1"
+  },
+  "results_after_replies": {
+    "alpha-dispatch": "Friday is dispatch. Monday arrival is still a target. Alert the site manager before the Wednesday rebooking cutoff.",
+    "alpha-receipt": "Clear the delivery blocker only. The supplier owes the technician, and no CH-01 booking has been evidenced.",
+    "alpha-wrong": "Booking T-902 is for CH-02. Keep CH-01 startup open and route the mismatch to review.",
+    "alpha-match": "Booking T-903 matches CH-01 and the required test time. Clear only the technician-booking blocker."
+  }
+}

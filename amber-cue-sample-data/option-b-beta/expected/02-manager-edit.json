@@ -1,0 +1,147 @@
+{
+  "expected_version": 1,
+  "records": [
+    {
+      "id": "AHU-07",
+      "kind": "equipment",
+      "subject": "AHU-07",
+      "relation": "description",
+      "value": "Air handling unit",
+      "target_id": null,
+      "source_ids": [
+        "b-item"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-order",
+      "kind": "order",
+      "subject": "PO-B204",
+      "relation": "covers_equipment",
+      "value": "AHU-07",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-item"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-vendor",
+      "kind": "supplier",
+      "subject": "PO-B204",
+      "relation": "supplier",
+      "value": "Ventra Air Systems",
+      "target_id": "b-order",
+      "source_ids": [
+        "b-item",
+        "b-supplier"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-person",
+      "kind": "contact",
+      "subject": "Ventra Air Systems",
+      "relation": "procurement_contact",
+      "value": "Leena Rao",
+      "target_id": "b-vendor",
+      "source_ids": [
+        "b-contact"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-install",
+      "kind": "responsibility",
+      "subject": "AHU-07",
+      "relation": "installer",
+      "value": "Eastline Mechanical",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-installer"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-dispatch",
+      "kind": "commitment",
+      "subject": "AHU-07",
+      "relation": "targeted_factory_dispatch",
+      "value": "9 December, pending the fan test",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-msg-unit",
+        "b-update"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-act-lift",
+      "kind": "activity",
+      "subject": "AHU-07",
+      "relation": "roof_lift_starts_at",
+      "value": "2026-12-12T09:00:00+05:30",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-tag2",
+        "b-lift",
+        "b-lift-at"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-act-test",
+      "kind": "activity",
+      "subject": "AHU-07",
+      "relation": "startup_test_starts_at",
+      "value": "2026-12-16T10:00:00+05:30",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-tag3",
+        "b-test",
+        "b-test-at"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-raw-gate",
+      "kind": "deadline",
+      "subject": "AHU-07 roof lift",
+      "relation": "latest_crane_rebooking_time",
+      "value": "2026-12-10T12:00:00+05:30",
+      "target_id": "b-act-lift",
+      "source_ids": [
+        "b-tag2",
+        "b-lift",
+        "b-gate"
+      ],
+      "review_reason": null
+    }
+  ],
+  "mappings": [
+    {
+      "document_id": "b-schedule",
+      "column": "Plant tag",
+      "field": "equipment_id"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Site task",
+      "field": "activity"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Starts (IST)",
+      "field": "starts_at"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Gate (IST)",
+      "field": "decision_deadline"
+    }
+  ],
+  "open_questions": [
+    "Who is responsible for providing the AHU-07 startup technician?",
+    "When will AHU-07 arrive on site?"
+  ]
+}

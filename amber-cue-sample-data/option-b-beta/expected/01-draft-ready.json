@@ -1,0 +1,303 @@
+{
+  "id": "beta-import-1",
+  "project_id": "beta",
+  "status": "draft_ready",
+  "version": 1,
+  "documents": [
+    {
+      "id": "b-po",
+      "filename": "beta-order-and-update.pdf",
+      "media_type": "application/pdf"
+    },
+    {
+      "id": "b-schedule",
+      "filename": "beta-site-schedule.csv",
+      "media_type": "text/csv"
+    }
+  ],
+  "sources": [
+    {
+      "id": "b-item",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 1,
+        "excerpt": "PO-B204 covers one air handling unit AHU-07."
+      }
+    },
+    {
+      "id": "b-supplier",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 1,
+        "excerpt": "Supplier: Ventra Air Systems."
+      }
+    },
+    {
+      "id": "b-contact",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 1,
+        "excerpt": "Supplier contact for AHU-07: Leena Rao, by email."
+      }
+    },
+    {
+      "id": "b-installer",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 1,
+        "excerpt": "Eastline Mechanical will install AHU-07."
+      }
+    },
+    {
+      "id": "b-update",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 2,
+        "excerpt": "Targeting factory dispatch on 9 December, pending the fan test."
+      }
+    },
+    {
+      "id": "b-msg-unit",
+      "project_id": "beta",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "b-po",
+        "page": 2,
+        "excerpt": "AHU-07 / dispatch update"
+      }
+    },
+    {
+      "id": "b-tag2",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 2,
+        "column": "Plant tag",
+        "excerpt": "AHU-07"
+      }
+    },
+    {
+      "id": "b-tag3",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 3,
+        "column": "Plant tag",
+        "excerpt": "AHU-07"
+      }
+    },
+    {
+      "id": "b-lift",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 2,
+        "column": "Site task",
+        "excerpt": "Roof lift"
+      }
+    },
+    {
+      "id": "b-lift-at",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 2,
+        "column": "Starts (IST)",
+        "excerpt": "2026-12-12T09:00:00+05:30"
+      }
+    },
+    {
+      "id": "b-gate",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 2,
+        "column": "Gate (IST)",
+        "excerpt": "2026-12-10T12:00:00+05:30"
+      }
+    },
+    {
+      "id": "b-test",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 3,
+        "column": "Site task",
+        "excerpt": "Startup test"
+      }
+    },
+    {
+      "id": "b-test-at",
+      "project_id": "beta",
+      "locator": {
+        "kind": "csv",
+        "document_id": "b-schedule",
+        "row": 3,
+        "column": "Starts (IST)",
+        "excerpt": "2026-12-16T10:00:00+05:30"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "AHU-07",
+      "kind": "equipment",
+      "subject": "AHU-07",
+      "relation": "description",
+      "value": "Air handling unit",
+      "target_id": null,
+      "source_ids": [
+        "b-item"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-order",
+      "kind": "order",
+      "subject": "PO-B204",
+      "relation": "covers_equipment",
+      "value": "AHU-07",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-item"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-vendor",
+      "kind": "supplier",
+      "subject": "PO-B204",
+      "relation": "supplier",
+      "value": "Ventra Air Systems",
+      "target_id": "b-order",
+      "source_ids": [
+        "b-item",
+        "b-supplier"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-person",
+      "kind": "contact",
+      "subject": "Ventra Air Systems",
+      "relation": "procurement_contact",
+      "value": "Leena Rao",
+      "target_id": "b-vendor",
+      "source_ids": [
+        "b-contact"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-install",
+      "kind": "responsibility",
+      "subject": "AHU-07",
+      "relation": "installer",
+      "value": "Eastline Mechanical",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-installer"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-dispatch",
+      "kind": "commitment",
+      "subject": "AHU-07",
+      "relation": "targeted_factory_dispatch",
+      "value": "9 December, pending the fan test",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-msg-unit",
+        "b-update"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-act-lift",
+      "kind": "activity",
+      "subject": "AHU-07",
+      "relation": "roof_lift_starts_at",
+      "value": "2026-12-12T09:00:00+05:30",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-tag2",
+        "b-lift",
+        "b-lift-at"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-act-test",
+      "kind": "activity",
+      "subject": "AHU-07",
+      "relation": "startup_test_starts_at",
+      "value": "2026-12-16T10:00:00+05:30",
+      "target_id": "AHU-07",
+      "source_ids": [
+        "b-tag3",
+        "b-test",
+        "b-test-at"
+      ],
+      "review_reason": null
+    },
+    {
+      "id": "b-raw-gate",
+      "kind": "milestone",
+      "subject": "AHU-07 roof lift",
+      "relation": "unmapped_schedule_value",
+      "value": "2026-12-10T12:00:00+05:30",
+      "target_id": "b-act-lift",
+      "source_ids": [
+        "b-tag2",
+        "b-lift",
+        "b-gate"
+      ],
+      "review_reason": "Gate could refer to site access or a decision deadline. Ask the project manager."
+    }
+  ],
+  "mappings": [
+    {
+      "document_id": "b-schedule",
+      "column": "Plant tag",
+      "field": "equipment_id"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Site task",
+      "field": "activity"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Starts (IST)",
+      "field": "starts_at"
+    },
+    {
+      "document_id": "b-schedule",
+      "column": "Gate (IST)",
+      "field": null
+    }
+  ],
+  "open_questions": [
+    "What does the Gate (IST) column mean for the roof lift?",
+    "Who is responsible for providing the AHU-07 startup technician?",
+    "When will AHU-07 arrive on site?"
+  ],
+  "run_id": "beta-parse-1"
+}

@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph Amber["Mock Amber · HTTP and workflow"]
+        HTTP["FastAPI routes · session, CSRF and project scope"]
+        RUN["Run worker · claim jobs and resume saved steps"]
+        IMPORT["Import handler · parse, review and publish"]
+        INBOX["Review resolution and simulated dispatch"]
+        STREAM["Read committed events · SSE or polling"]
+        HTTP -->|"Durable trigger"| JOBS[("Run queue in PostgreSQL")]
+        JOBS --> RUN
+        RUN -->|"Upload job"| IMPORT
+        RUN -->|"Evaluate follow-up"| INBOX
+        HTTP -->|"Review or pause"| INBOX
+        HTTP -->|"Watch activity"| STREAM
+    end
+    subgraph Cue["Cue · project-scoped MCP server"]
+        MCP["Validate token, tool input and project scope"]
+        READ["read_evidence"]
+        FORE["forecast_delivery"]
+        RANK["rank_risks"]
+        PLAN["plan_next_ask"]
+        MCP --> READ
+        MCP --> FORE
+        MCP --> RANK
+        MCP --> PLAN
+    end
+    RUN <-->|"Call selected tools and receive structured results"| MCP
+    MCP -->|"Read confirmed evidence revision"| FACTS[("Project records in PostgreSQL")]
+    IMPORT -->|"Publish reviewed revision"| FACTS
+    IMPORT -->|"Keep originals"| FILES["Source file storage"]
+    IMPORT -->|"Ingestion config"| GW["Portkey adapter"]
+    READ -->|"Evidence config"| GW
+    PLAN -->|"Wording config"| GW
+    RUN -->|"Persist accepted results and events"| FACTS
+    INBOX -->|"Commit approved or eligible send and event together"| FACTS
+    STREAM -->|"Read by project cursor"| FACTS

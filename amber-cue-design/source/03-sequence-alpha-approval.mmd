@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    actor PM as Project manager
+    participant UI as React
+    participant A as Mock Amber
+    participant C as Cue via MCP
+    participant DB as PostgreSQL
+    PM->>UI: Ask what needs attention in Alpha
+    UI->>A: sendMessage(text, client_message_id)
+    A->>DB: Commit message, run and queued event
+    A-->>UI: 202 with message_id and run_id
+    A->>C: read_evidence for CH-01
+    C-->>A: Friday is a target with an unclear milestone
+    A->>C: forecast_delivery for CH-01
+    C-->>A: Insufficient evidence for site arrival
+    A->>C: rank_risks for Alpha
+    C-->>A: Crane decision due Wednesday noon
+    A->>C: plan_next_ask(finding_id, evidence_revision)
+    C-->>A: Ask the supplier whether Friday means dispatch or arrival
+    A->>DB: Save recommendation and open review at revision 7
+    A-->>UI: review.opened via SSE
+    UI->>A: getIssue and listReviews
+    A-->>UI: Draft, recipient, sources and review versions
+    PM->>UI: Approve the displayed draft
+    UI->>A: resolveReview(approve, expected_version, evidence_revision)
+    alt Evidence or review is stale
+        A-->>UI: 409 and current revision
+        UI->>A: Reload the issue for fresh review
+    else Exact draft is current and allowed
+        A->>DB: Commit review resolution and enqueue its run
+        A-->>UI: 202 with run_id
+        A->>DB: Recheck pause, recipient, revision and duplicate action
+        opt Dispatch still eligible
+            A->>DB: Atomically record one simulated send and its event
+            A-->>UI: followup.sent via SSE
+        end
+    end

@@ -1,0 +1,540 @@
+[
+  {
+    "case": "New project follows the off workspace default",
+    "schema": "ProjectSettings",
+    "value": {
+      "auto_follow_ups_mode": "inherit",
+      "effective_auto_follow_ups": false,
+      "effective_source": "workspace",
+      "version": 1
+    }
+  },
+  {
+    "case": "Prepared project card",
+    "schema": "Project",
+    "value": {
+      "id": "alpha",
+      "name": "Project Alpha",
+      "timezone": "Asia/Kolkata",
+      "kind": "sample",
+      "status": "active",
+      "attention_count": 1,
+      "evidence_revision": 7,
+      "settings": {
+        "auto_follow_ups_mode": "inherit",
+        "effective_auto_follow_ups": false,
+        "effective_source": "workspace",
+        "version": 1
+      },
+      "as_of": "2026-12-01T09:00:00+05:30"
+    }
+  },
+  {
+    "case": "mail-friday",
+    "schema": "SourceRef",
+    "value": {
+      "id": "mail-friday",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "message",
+        "message_id": "supplier-1",
+        "excerpt": "Targeting Friday, pending factory test."
+      }
+    }
+  },
+  {
+    "case": "crane-row",
+    "schema": "SourceRef",
+    "value": {
+      "id": "crane-row",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "csv",
+        "document_id": "site-schedule",
+        "row": 2,
+        "column": "change_by",
+        "excerpt": "2026-12-02T12:00:00+05:30"
+      }
+    }
+  },
+  {
+    "case": "contract-p3",
+    "schema": "SourceRef",
+    "value": {
+      "id": "contract-p3",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "agreement",
+        "page": 3,
+        "excerpt": "Supplier shall provide the startup technician."
+      }
+    }
+  },
+  {
+    "case": "booking-2",
+    "schema": "SourceRef",
+    "value": {
+      "id": "booking-2",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "message",
+        "message_id": "supplier-2",
+        "excerpt": "Booking confirmed for CH-02, Friday 09:00."
+      }
+    }
+  },
+  {
+    "case": "booking-1",
+    "schema": "SourceRef",
+    "value": {
+      "id": "booking-1",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "message",
+        "message_id": "supplier-3",
+        "excerpt": "CH-01 startup technician confirmed for 11 December 2026 at 09:00 IST."
+      }
+    }
+  },
+  {
+    "case": "order-contact",
+    "schema": "SourceRef",
+    "value": {
+      "id": "order-contact",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "pdf",
+        "document_id": "order-17",
+        "page": 1,
+        "excerpt": "CH-01: supplier follow-ups to Priya Shah at North Plant."
+      }
+    }
+  },
+  {
+    "case": "startup-row",
+    "schema": "SourceRef",
+    "value": {
+      "id": "startup-row",
+      "project_id": "alpha",
+      "locator": {
+        "kind": "csv",
+        "document_id": "site-schedule",
+        "row": 5,
+        "column": "activity",
+        "excerpt": "CH-01 startup, 11 Dec 2026 09:00 IST"
+      }
+    }
+  },
+  {
+    "case": "Chiller question requires approval",
+    "schema": "Issue",
+    "value": {
+      "finding": {
+        "id": "crane-issue",
+        "project_id": "alpha",
+        "equipment_id": "CH-01",
+        "activity": "Friday crane lift",
+        "decision_deadline": "2026-12-02T12:00:00+05:30",
+        "facts": [
+          "The booking can be changed until Wednesday noon."
+        ],
+        "missing": [
+          "Meaning of Friday"
+        ],
+        "reason": "The crane decision expires before delivery is confirmed.",
+        "rank": 1,
+        "source_ids": [
+          "mail-friday",
+          "crane-row",
+          "order-contact"
+        ],
+        "evidence_revision": 7,
+        "confidence": 0.94,
+        "review_reason": null
+      },
+      "recommendation": {
+        "id": "rec-1",
+        "project_id": "alpha",
+        "finding_id": "crane-issue",
+        "equipment_id": "CH-01",
+        "action": "ask",
+        "recipient_id": "supplier-4",
+        "draft": "Will CH-01 arrive before Friday’s lift or leave the factory on Friday?",
+        "decision_supported": "Reschedule or keep crane booking",
+        "decision_deadline": "2026-12-02T12:00:00+05:30",
+        "source_ids": [
+          "mail-friday",
+          "crane-row",
+          "order-contact"
+        ],
+        "confidence": 0.91,
+        "confidence_reason": "The order and contact match; the delivery milestone is unclear.",
+        "evidence_revision": 7,
+        "review_reason": null
+      },
+      "follow_up": {
+        "id": "fu-1",
+        "project_id": "alpha",
+        "recommendation_id": "rec-1",
+        "status": "awaiting_approval",
+        "approval_reason": "workspace_auto_follow_ups_off",
+        "version": 1,
+        "evidence_revision": 7
+      },
+      "review_id": "review-1"
+    }
+  },
+  {
+    "case": "Edit the automatic draft before approval",
+    "schema": "Resolution",
+    "value": {
+      "decision": "edit_and_approve",
+      "expected_version": 1,
+      "evidence_revision": 7,
+      "draft": "Please confirm CH-01 site arrival time for Friday's lift."
+    }
+  },
+  {
+    "case": "Job accepted",
+    "schema": "MessageAccepted",
+    "value": {
+      "message_id": "user-1",
+      "run_id": "run-1",
+      "status_url": "/api/v1/projects/alpha/runs/run-1"
+    }
+  },
+  {
+    "case": "Persisted stream frame payload",
+    "schema": "Event",
+    "value": {
+      "cursor": 14,
+      "project_id": "alpha",
+      "run_id": "run-1",
+      "at": "2026-12-01T09:00:00+05:30",
+      "type": "tool.completed",
+      "resource_type": "tool",
+      "resource_id": "plan_next_ask",
+      "summary": "Question prepared for supplier."
+    }
+  },
+  {
+    "case": "Final Amber answer delivered by SSE",
+    "schema": "Event",
+    "value": {
+      "cursor": 15,
+      "project_id": "alpha",
+      "run_id": "run-1",
+      "at": "2026-12-01T09:00:00+05:30",
+      "type": "message.created",
+      "resource_type": "message",
+      "resource_id": "amber-1",
+      "summary": "Amber answered.",
+      "message": {
+        "id": "amber-1",
+        "project_id": "alpha",
+        "role": "amber",
+        "text": "CH-01 needs a delivery clarification before the crane booking deadline.",
+        "created_at": "2026-12-01T09:00:00+05:30",
+        "run_id": "run-1",
+        "source_ids": [
+          "mail-friday",
+          "crane-row",
+          "order-contact"
+        ]
+      }
+    }
+  },
+  {
+    "case": "Reviewable upload draft from another project",
+    "schema": "ImportDraft",
+    "value": {
+      "id": "imp-1",
+      "project_id": "beta",
+      "status": "draft_ready",
+      "version": 2,
+      "documents": [
+        {
+          "id": "b-order",
+          "filename": "equipment.csv",
+          "media_type": "text/csv"
+        }
+      ],
+      "sources": [
+        {
+          "id": "b-src",
+          "project_id": "beta",
+          "locator": {
+            "kind": "csv",
+            "document_id": "b-order",
+            "row": 2,
+            "column": "Equipment",
+            "excerpt": "AHU-07"
+          }
+        }
+      ],
+      "records": [
+        {
+          "id": "b-eq",
+          "kind": "equipment",
+          "subject": "AHU-07",
+          "relation": "description",
+          "value": "Air handling unit",
+          "target_id": null,
+          "source_ids": [
+            "b-src"
+          ],
+          "review_reason": null
+        }
+      ],
+      "mappings": [
+        {
+          "document_id": "b-order",
+          "column": "Equipment",
+          "field": "equipment_id"
+        }
+      ],
+      "open_questions": [
+        "Who is responsible for startup?"
+      ],
+      "run_id": "beta-import"
+    }
+  },
+  {
+    "case": "Wrong unit keeps technician review open",
+    "schema": "Review",
+    "value": {
+      "id": "review-2",
+      "project_id": "alpha",
+      "finding_id": "startup-issue",
+      "follow_up_id": null,
+      "prompt": "This booking names CH-02. Can you provide the booking for CH-01?",
+      "source_ids": [
+        "contract-p3",
+        "booking-2",
+        "startup-row"
+      ],
+      "status": "open",
+      "allowed_decisions": [
+        "correct",
+        "keep_open"
+      ],
+      "version": 1,
+      "evidence_revision": 10,
+      "resolution": null
+    }
+  },
+  {
+    "case": "Matching unit and time close only the technician blocker",
+    "schema": "Recommendation",
+    "value": {
+      "id": "rec-3",
+      "project_id": "alpha",
+      "finding_id": "startup-issue",
+      "equipment_id": "CH-01",
+      "action": "close",
+      "recipient_id": null,
+      "draft": null,
+      "decision_supported": "Clear technician booking for CH-01 startup",
+      "decision_deadline": "2026-12-11T09:00:00+05:30",
+      "source_ids": [
+        "contract-p3",
+        "booking-1",
+        "startup-row"
+      ],
+      "confidence": 0.98,
+      "confidence_reason": "The unit, startup time and assigned supplier match.",
+      "evidence_revision": 11,
+      "review_reason": null
+    }
+  },
+  {
+    "case": "409 stale_version",
+    "schema": "ApiError",
+    "value": {
+      "code": "stale_version",
+      "message": "Refresh the review before resolving it.",
+      "field_errors": [],
+      "retryable": false,
+      "request_id": "req-example",
+      "current_version": 3,
+      "current_evidence_revision": 10
+    }
+  },
+  {
+    "case": "503 model_unavailable",
+    "schema": "ApiError",
+    "value": {
+      "code": "model_unavailable",
+      "message": "Model request timed out.",
+      "field_errors": [],
+      "retryable": true,
+      "request_id": "req-example"
+    }
+  },
+  {
+    "case": "422 unsupported_file",
+    "schema": "ApiError",
+    "value": {
+      "code": "unsupported_file",
+      "message": "Upload a text-based PDF or CSV.",
+      "field_errors": [],
+      "retryable": false,
+      "request_id": "req-example"
+    }
+  },
+  {
+    "case": "read_evidence input",
+    "schema": "ReadEvidenceInput",
+    "value": {
+      "project_id": "alpha",
+      "source_ids": [
+        "mail-friday"
+      ],
+      "equipment_id": "CH-01"
+    }
+  },
+  {
+    "case": "read_evidence output",
+    "schema": "ReadEvidenceResult",
+    "value": {
+      "claims": [
+        {
+          "id": "claim-1",
+          "project_id": "alpha",
+          "equipment_id": "CH-01",
+          "subject": "Delivery milestone",
+          "value": "Friday",
+          "qualifier": "targeted",
+          "condition": "Pending factory test",
+          "source_ids": [
+            "mail-friday"
+          ],
+          "confidence": 0.91,
+          "review_reason": null
+        }
+      ],
+      "ambiguities": [
+        "Friday could refer to dispatch or arrival."
+      ],
+      "sources": [
+        {
+          "id": "mail-friday",
+          "project_id": "alpha",
+          "locator": {
+            "kind": "message",
+            "message_id": "supplier-1",
+            "excerpt": "Targeting Friday, pending factory test."
+          }
+        }
+      ],
+      "evidence_revision": 7
+    }
+  },
+  {
+    "case": "forecast_delivery input",
+    "schema": "ForecastInput",
+    "value": {
+      "project_id": "alpha",
+      "equipment_id": "CH-01",
+      "as_of": "2026-12-01T09:00:00+05:30"
+    }
+  },
+  {
+    "case": "forecast_delivery output",
+    "schema": "Forecast",
+    "value": {
+      "project_id": "alpha",
+      "equipment_id": "CH-01",
+      "as_of": "2026-12-01T09:00:00+05:30",
+      "evidence_revision": 7,
+      "status": "insufficient_evidence",
+      "earliest": null,
+      "latest": null,
+      "assumptions": [],
+      "missing_inputs": [
+        "Confirmed dispatch or arrival date"
+      ],
+      "source_ids": [
+        "mail-friday",
+        "crane-row",
+        "order-contact"
+      ],
+      "confidence": 0.91,
+      "review_reason": null
+    }
+  },
+  {
+    "case": "rank_risks input",
+    "schema": "RankInput",
+    "value": {
+      "project_id": "alpha",
+      "as_of": "2026-12-01T09:00:00+05:30"
+    }
+  },
+  {
+    "case": "rank_risks output",
+    "schema": "RankResult",
+    "value": {
+      "findings": [
+        {
+          "id": "crane-issue",
+          "project_id": "alpha",
+          "equipment_id": "CH-01",
+          "activity": "Friday crane lift",
+          "decision_deadline": "2026-12-02T12:00:00+05:30",
+          "facts": [
+            "The booking can be changed until Wednesday noon."
+          ],
+          "missing": [
+            "Meaning of Friday"
+          ],
+          "reason": "The crane decision expires before delivery is confirmed.",
+          "rank": 1,
+          "source_ids": [
+            "mail-friday",
+            "crane-row",
+            "order-contact"
+          ],
+          "evidence_revision": 7,
+          "confidence": 0.94,
+          "review_reason": null
+        }
+      ],
+      "evidence_revision": 7
+    }
+  },
+  {
+    "case": "plan_next_ask input",
+    "schema": "PlannerInput",
+    "value": {
+      "project_id": "alpha",
+      "finding_id": "crane-issue",
+      "evidence_revision": 7
+    }
+  },
+  {
+    "case": "plan_next_ask output",
+    "schema": "Recommendation",
+    "value": {
+      "id": "rec-1",
+      "project_id": "alpha",
+      "finding_id": "crane-issue",
+      "equipment_id": "CH-01",
+      "action": "ask",
+      "recipient_id": "supplier-4",
+      "draft": "Will CH-01 arrive before Friday’s lift or leave the factory on Friday?",
+      "decision_supported": "Reschedule or keep crane booking",
+      "decision_deadline": "2026-12-02T12:00:00+05:30",
+      "source_ids": [
+        "mail-friday",
+        "crane-row",
+        "order-contact"
+      ],
+      "confidence": 0.91,
+      "confidence_reason": "The order and contact match; the delivery milestone is unclear.",
+      "evidence_revision": 7,
+      "review_reason": null
+    }
+  }
+]

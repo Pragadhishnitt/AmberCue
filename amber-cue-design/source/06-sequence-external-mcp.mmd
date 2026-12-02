@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    actor PM as Project owner
+    participant UI as React
+    participant A as Amber HTTP API
+    participant E as External MCP client
+    participant C as Cue MCP server
+    participant DB as PostgreSQL
+    PM->>UI: Create a token for Alpha
+    UI->>A: issueToken(label)
+    A->>DB: Save token verifier and Alpha scope
+    A-->>UI: 201 with token ID and one-time secret
+    PM->>E: Configure Alpha bearer token
+    E->>C: Initialize Streamable HTTP session
+    C-->>E: Negotiated protocol and capabilities
+    E->>C: Initialized notification
+    E->>C: tools/list
+    C-->>E: Four tools and their schemas
+    E->>C: tools/call rank_risks for Alpha
+    C->>DB: Verify token and read scoped snapshot
+    C-->>E: Structured findings and evidence revision
+    E->>C: tools/call plan_next_ask for a finding at that revision
+    C-->>E: Cited recommendation
+    Note over E,C: The client has no tool for approvals, sends or settings.
+    PM->>UI: Revoke the token
+    UI->>A: revokeToken(token_id)
+    A->>DB: Mark verifier revoked
+    A-->>UI: 204
+    E->>C: Next tool call with the same bearer
+    C-->>E: HTTP 401

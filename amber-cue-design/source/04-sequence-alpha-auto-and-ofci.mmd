@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor PM as Project manager
+    participant UI as React
+    participant A as Mock Amber
+    participant C as Cue via MCP
+    participant DB as PostgreSQL
+    PM->>UI: Enable Auto Follow-Ups for Alpha and confirm
+    UI->>A: setProjectSettings(on, expected_version)
+    A->>DB: Save Alpha override
+    A-->>UI: Effective on, source project
+    Note over A,C: CH-01 is on site. The supplier owes a startup technician.
+    A->>C: Rank the missing booking and plan the next ask
+    C-->>A: Ask the named supplier for CH-01 booking and test time
+    A->>DB: Queue ask, then recheck eligibility at dispatch
+    alt Paused, superseded, or automation switched off
+        A->>DB: Hold, reassess or route to approval
+    else Still eligible
+        A->>DB: Commit one simulated question and event
+        A-->>UI: followup.sent
+    end
+    Note over UI,DB: On the sent path, each new reply starts a fresh run.
+    loop Each simulated supplier reply
+        UI->>A: simulateReply(text, client_message_id)
+        A->>DB: Deduplicate and save new reply and run
+        A-->>UI: 202 with existing or new IDs
+        opt New reply
+            A->>C: Read booking, check unit and time, plan next action
+            alt Reply names CH-02
+                C-->>A: request_review for wrong unit
+                A->>DB: Keep CH-01 open and save review
+                A-->>UI: review.opened with both sources
+            else CH-01 and required test time match
+                C-->>A: close the technician blocker with citations
+                A->>DB: Save closure and supersede any obsolete review
+                A-->>UI: project.updated
+            else Booking details still missing
+                C-->>A: Ask, wait or review based on current evidence
+                A->>A: Apply the current policy again
+            end
+        end
+    end
