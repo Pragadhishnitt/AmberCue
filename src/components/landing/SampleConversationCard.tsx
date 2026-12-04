@@ -1,10 +1,13 @@
 import { Clock, ShieldCheck } from "lucide-react";
+import { motion } from "motion/react";
 
 export function SampleConversationCard() {
   return (
-    <aside
+    <motion.aside
       aria-label="Sample conversation"
-      className="w-full rounded-card border border-border bg-surface p-5 text-charcoal shadow-soft sm:p-6"
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      className="w-full rounded-card border border-border bg-surface p-5 text-charcoal shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)] sm:p-6"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border pb-3.5">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">
@@ -65,6 +68,6 @@ export function SampleConversationCard() {
         <span>Decision: crane rebooking</span>
         <span className="font-mono-num text-charcoal">Cutoff Wed 12:00</span>
       </div>
-    </aside>
+    </motion.aside>
   );
 }
