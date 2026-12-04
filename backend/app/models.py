@@ -1,7 +1,16 @@
 from datetime import datetime, timezone
 import uuid
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -118,3 +127,187 @@ class IntegrationToken(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    filename: Mapped[str] = mapped_column(String(256), nullable=False)
+    media_type: Mapped[str] = mapped_column(String(128), nullable=False)
+    storage_key: Mapped[str] = mapped_column(String(512), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
+class EvidenceSource(Base):
+    __tablename__ = "evidence_sources"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    locator: Mapped[dict] = mapped_column(JSONB, nullable=False)
+
+
+class Supplier(Base):
+    __tablename__ = "suppliers"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(256), nullable=False)
+    contacts: Mapped[list] = mapped_column(JSONB, nullable=False)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    supplier_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    equipment_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+
+
+class Equipment(Base):
+    __tablename__ = "equipment"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    label: Mapped[str] = mapped_column(String(256), nullable=False)
+    order_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    finding_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    claims: Mapped[list] = mapped_column(JSONB, nullable=False)
+    forecast: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+
+
+class Message(Base):
+    __tablename__ = "messages"
+    __table_args__ = (
+        UniqueConstraint("project_id", "client_message_id", name="uq_messages_client_id"),
+    )
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    role: Mapped[str] = mapped_column(String(32), nullable=False)
+    text: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    client_message_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+
+
+class ProjectEvent(Base):
+    __tablename__ = "project_events"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    cursor: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    type: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    summary: Mapped[str] = mapped_column(String, nullable=False)
+    payload: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+
+
+class Finding(Base):
+    __tablename__ = "findings"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    equipment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    activity: Mapped[str] = mapped_column(String, nullable=False)
+    decision_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    facts: Mapped[list] = mapped_column(JSONB, nullable=False)
+    missing: Mapped[list] = mapped_column(JSONB, nullable=False)
+    reason: Mapped[str] = mapped_column(String, nullable=False)
+    rank: Mapped[int] = mapped_column(Integer, nullable=False)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    evidence_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    review_reason: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class Recommendation(Base):
+    __tablename__ = "recommendations"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    finding_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    equipment_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    action: Mapped[str] = mapped_column(String(32), nullable=False)
+    recipient_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    draft: Mapped[str | None] = mapped_column(String, nullable=True)
+    decision_supported: Mapped[str] = mapped_column(String, nullable=False)
+    decision_deadline: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    confidence_reason: Mapped[str] = mapped_column(String, nullable=False)
+    evidence_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    review_reason: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class FollowUp(Base):
+    __tablename__ = "follow_ups"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    recommendation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    approval_reason: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    evidence_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class Review(Base):
+    __tablename__ = "reviews"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    finding_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    follow_up_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    prompt: Mapped[str] = mapped_column(String, nullable=False)
+    source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    allowed_decisions: Mapped[list] = mapped_column(JSONB, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    evidence_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    resolution: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
+class Run(Base):
+    __tablename__ = "runs"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: _new_id("run"))
+    trace_id: Mapped[str] = mapped_column(String(64), nullable=False, default=lambda: _new_id("trace"))
+    trigger: Mapped[str] = mapped_column(String(32), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    result_ids: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    error: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
