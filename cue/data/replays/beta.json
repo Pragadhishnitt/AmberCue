@@ -1,0 +1,6 @@
+[
+  {"as_of": "2026-12-05T10:00:00+05:30",
+   "reply": {"text": "AHU-07 passed the fan test this morning. It will leave our factory on 9 December and road transit to your site takes two days, so we expect it on site on 11 December.", "client_message_id": "beta-transit", "supplier_id": "b-vendor"}},
+  {"as_of": "2026-12-09T18:00:00+05:30",
+   "reply": {"text": "Update on AHU-07: the truck was held at the state border. Arrival at site is now expected on 13 December.", "client_message_id": "beta-slip", "supplier_id": "b-vendor"}}
+]

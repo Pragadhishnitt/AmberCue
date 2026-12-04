@@ -1,0 +1,41 @@
+{
+  "project": {"id": "beta", "name": "Project Beta", "timezone": "Asia/Kolkata", "kind": "uploaded", "status": "active",
+              "attention_count": 0, "evidence_revision": 1, "as_of": "2026-12-04T12:30:00+05:30"},
+  "documents": [
+    {"id": "b-po", "filename": "beta-order-and-update.pdf", "media_type": "application/pdf"},
+    {"id": "b-schedule", "filename": "beta-site-schedule.csv", "media_type": "text/csv"}
+  ],
+  "sources": [
+    {"id": "b-item", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 1, "excerpt": "PO-B204 covers one air handling unit AHU-07."}},
+    {"id": "b-supplier", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 1, "excerpt": "Supplier: Ventra Air Systems."}},
+    {"id": "b-contact", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 1, "excerpt": "Supplier contact for AHU-07: Leena Rao, by email."}},
+    {"id": "b-installer", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 1, "excerpt": "Eastline Mechanical will install AHU-07."}},
+    {"id": "b-update", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 2, "excerpt": "Targeting factory dispatch on 9 December, pending the fan test."}},
+    {"id": "b-msg-unit", "project_id": "beta", "locator": {"kind": "pdf", "document_id": "b-po", "page": 2, "excerpt": "AHU-07 / dispatch update"}},
+    {"id": "b-tag2", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 2, "column": "Plant tag", "excerpt": "AHU-07"}},
+    {"id": "b-tag3", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 3, "column": "Plant tag", "excerpt": "AHU-07"}},
+    {"id": "b-lift", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 2, "column": "Site task", "excerpt": "Roof lift"}},
+    {"id": "b-lift-at", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 2, "column": "Starts (IST)", "excerpt": "2026-12-12T09:00:00+05:30"}},
+    {"id": "b-gate", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 2, "column": "Gate (IST)", "excerpt": "2026-12-10T12:00:00+05:30"}},
+    {"id": "b-test", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 3, "column": "Site task", "excerpt": "Startup test"}},
+    {"id": "b-test-at", "project_id": "beta", "locator": {"kind": "csv", "document_id": "b-schedule", "row": 3, "column": "Starts (IST)", "excerpt": "2026-12-16T10:00:00+05:30"}},
+    {"id": "b-manual-gate", "project_id": "beta", "locator": {"kind": "manual", "user_id": "beta-manager", "at": "2026-12-04T12:15:00+05:30", "note": "For the roof lift, Gate (IST) means the last time to change the crane booking."}}
+  ],
+  "suppliers": [
+    {"id": "b-vendor", "name": "Ventra Air Systems",
+     "contacts": [{"id": "b-person", "name": "Leena Rao", "role": "Procurement contact", "channel": "email"}],
+     "source_ids": ["b-supplier", "b-contact"]}
+  ],
+  "orders": [{"id": "PO-B204", "supplier_id": "b-vendor", "equipment_ids": ["AHU-07"], "source_ids": ["b-item"]}],
+  "equipment": [
+    {"id": "AHU-07", "label": "Air handling unit", "order_ids": ["PO-B204"], "finding_ids": [], "forecast": null,
+     "claims": [
+       {"id": "b-install", "project_id": "beta", "equipment_id": "AHU-07", "subject": "installer", "value": "Eastline Mechanical", "qualifier": "reported", "condition": null, "source_ids": ["b-installer"], "confidence": 0.9, "review_reason": null},
+       {"id": "b-dispatch", "project_id": "beta", "equipment_id": "AHU-07", "subject": "targeted factory dispatch", "value": "9 December, pending the fan test", "qualifier": "reported", "condition": null, "source_ids": ["b-msg-unit", "b-update"], "confidence": 0.9, "review_reason": null},
+       {"id": "b-act-lift", "project_id": "beta", "equipment_id": "AHU-07", "subject": "roof lift starts at", "value": "2026-12-12T09:00:00+05:30", "qualifier": "reported", "condition": null, "source_ids": ["b-tag2", "b-lift", "b-lift-at"], "confidence": 0.9, "review_reason": null},
+       {"id": "b-act-test", "project_id": "beta", "equipment_id": "AHU-07", "subject": "startup test starts at", "value": "2026-12-16T10:00:00+05:30", "qualifier": "reported", "condition": null, "source_ids": ["b-tag3", "b-test", "b-test-at"], "confidence": 0.9, "review_reason": null},
+       {"id": "b-raw-gate", "project_id": "beta", "equipment_id": "AHU-07", "subject": "latest crane rebooking time", "value": "2026-12-10T12:00:00+05:30", "qualifier": "reported", "condition": null, "source_ids": ["b-tag2", "b-lift", "b-gate", "b-manual-gate"], "confidence": 0.9, "review_reason": null}
+     ]}
+  ],
+  "messages": []
+}

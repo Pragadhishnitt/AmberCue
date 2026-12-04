@@ -1,0 +1,34 @@
+[
+  {
+    "as_of": "2026-12-01T11:00:00+05:30",
+    "reply": {
+      "text": "Friday means dispatch from our factory for CH-01. We are targeting arrival on Monday 7 December.",
+      "client_message_id": "alpha-dispatch",
+      "supplier_id": "north-plant"
+    }
+  },
+  {
+    "as_of": "2026-12-07T14:00:00+05:30",
+    "reply": {
+      "text": "Signed site receipt SR-07: CH-01 was received on site on 7 December 2026 at 13:40 IST.",
+      "client_message_id": "alpha-receipt",
+      "supplier_id": "north-plant"
+    }
+  },
+  {
+    "as_of": "2026-12-08T09:00:00+05:30",
+    "reply": {
+      "text": "Booking T-902 confirmed for CH-02 startup on 11 December 2026 at 09:00 IST.",
+      "client_message_id": "alpha-wrong",
+      "supplier_id": "north-plant"
+    }
+  },
+  {
+    "as_of": "2026-12-08T11:00:00+05:30",
+    "reply": {
+      "text": "Booking T-903 confirmed for CH-01 startup on 11 December 2026 at 09:00 IST.",
+      "client_message_id": "alpha-match",
+      "supplier_id": "north-plant"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {"as_of": "2027-01-12T10:00:00+04:00",
+   "reply": {"text": "SWG-3A update: FAT is now booked for 19 January. Ex-works will follow on 21 January, with delivery to site expected 25 January.", "client_message_id": "gamma-slip", "supplier_id": "helix"}},
+  {"as_of": "2027-01-26T09:00:00+04:00",
+   "reply": {"text": "Delivery note DN-4471 signed: SWG-3A received at site on 25 January 2027 at 16:10 GST.", "client_message_id": "gamma-receipt", "supplier_id": "helix"}},
+  {"as_of": "2027-01-27T09:00:00+04:00",
+   "reply": {"text": "Commissioning engineer visit confirmed for UPS-B1 on 3 February 2027 at 09:00 GST.", "client_message_id": "gamma-other-unit", "supplier_id": "helix"}},
+  {"as_of": "2027-01-28T09:00:00+04:00",
+   "reply": {"text": "Commissioning engineer confirmed for SWG-3A on 3 February 2027 at 10:00 GST.", "client_message_id": "gamma-wrong-time", "supplier_id": "helix"}},
+  {"as_of": "2027-01-29T09:00:00+04:00",
+   "reply": {"text": "Correction: the commissioning engineer for SWG-3A is confirmed for 3 February 2027 at 09:00 GST.", "client_message_id": "gamma-match", "supplier_id": "helix"}}
+]

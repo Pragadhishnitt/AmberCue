@@ -1,0 +1,59 @@
+{
+  "project": {"id": "gamma", "name": "Project Gamma data hall fit-out", "timezone": "Asia/Dubai", "kind": "uploaded", "status": "active",
+              "attention_count": 0, "evidence_revision": 3, "as_of": "2027-01-11T08:00:00+04:00"},
+  "documents": [
+    {"id": "g-po-551", "filename": "PO-G551.pdf", "media_type": "application/pdf"},
+    {"id": "g-po-552", "filename": "PO-G552.pdf", "media_type": "application/pdf"},
+    {"id": "g-programme", "filename": "site-programme.csv", "media_type": "text/csv"}
+  ],
+  "sources": [
+    {"id": "g-551-scope", "project_id": "gamma", "locator": {"kind": "pdf", "document_id": "g-po-551", "page": 1, "excerpt": "PO-G551: one 480 V switchgear lineup SWG-3A and one UPS module UPS-B1, supplied by Helix Power."}},
+    {"id": "g-551-contact", "project_id": "gamma", "locator": {"kind": "pdf", "document_id": "g-po-551", "page": 1, "excerpt": "Expediting contact for PO-G551: Omar Haddad, Helix Power."}},
+    {"id": "g-551-comm", "project_id": "gamma", "locator": {"kind": "pdf", "document_id": "g-po-551", "page": 4, "excerpt": "Helix Power shall provide the commissioning engineer for SWG-3A."}},
+    {"id": "g-552-scope", "project_id": "gamma", "locator": {"kind": "pdf", "document_id": "g-po-552", "page": 1, "excerpt": "PO-G552: one 2 MW diesel generator GEN-02, supplied by Kestrel Gensets."}},
+    {"id": "g-552-loadbank", "project_id": "gamma", "locator": {"kind": "pdf", "document_id": "g-po-552", "page": 3, "excerpt": "Kestrel Gensets shall provide the load bank for GEN-02."}},
+    {"id": "g-r2-start", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 2, "column": "Planned start", "excerpt": "2027-01-20T07:00:00+04:00"}},
+    {"id": "g-r2-change", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 2, "column": "Last change", "excerpt": "2027-01-15T16:00:00+04:00"}},
+    {"id": "g-r3-start", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 3, "column": "Planned start", "excerpt": "2027-01-27T06:00:00+04:00"}},
+    {"id": "g-r3-change", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 3, "column": "Last change", "excerpt": "2027-01-22T12:00:00+04:00"}},
+    {"id": "g-r4-start", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 4, "column": "Planned start", "excerpt": "2027-02-03T09:00:00+04:00"}},
+    {"id": "g-r5-start", "project_id": "gamma", "locator": {"kind": "csv", "document_id": "g-programme", "row": 5, "column": "Planned start", "excerpt": "2027-02-10T08:00:00+04:00"}},
+    {"id": "g-mail-swg", "project_id": "gamma", "locator": {"kind": "message", "message_id": "g-m1", "excerpt": "ex-works in the week of 18 January, subject to FAT sign-off"}},
+    {"id": "g-mail-ups", "project_id": "gamma", "locator": {"kind": "message", "message_id": "g-m2", "excerpt": "UPS-B1 delivery to site is confirmed for 29 January 2027."}}
+  ],
+  "suppliers": [
+    {"id": "helix", "name": "Helix Power",
+     "contacts": [{"id": "helix-omar", "name": "Omar Haddad", "role": "Expediting contact", "channel": "email"}],
+     "source_ids": ["g-551-contact"]},
+    {"id": "kestrel", "name": "Kestrel Gensets", "contacts": [], "source_ids": ["g-552-scope"]}
+  ],
+  "orders": [
+    {"id": "PO-G551", "supplier_id": "helix", "equipment_ids": ["SWG-3A", "UPS-B1"], "source_ids": ["g-551-scope"]},
+    {"id": "PO-G552", "supplier_id": "kestrel", "equipment_ids": ["GEN-02"], "source_ids": ["g-552-scope"]}
+  ],
+  "equipment": [
+    {"id": "SWG-3A", "label": "480 V switchgear lineup", "order_ids": ["PO-G551"], "finding_ids": [], "forecast": null,
+     "claims": [
+       {"id": "g-c1", "project_id": "gamma", "equipment_id": "SWG-3A", "subject": "Rigging into electrical room", "value": "2027-01-20T07:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r2-start"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c2", "project_id": "gamma", "equipment_id": "SWG-3A", "subject": "Rigging crew change cutoff", "value": "2027-01-15T16:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r2-change"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c3", "project_id": "gamma", "equipment_id": "SWG-3A", "subject": "Switchgear commissioning", "value": "2027-02-03T09:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r4-start"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c4", "project_id": "gamma", "equipment_id": "SWG-3A", "subject": "Ex-works date", "value": "week of 18 January", "qualifier": "targeted", "condition": "subject to FAT sign-off", "source_ids": ["g-mail-swg"], "confidence": 0.88, "review_reason": null},
+       {"id": "g-c5", "project_id": "gamma", "equipment_id": "SWG-3A", "subject": "Responsible for commissioning engineer", "value": "Helix Power", "qualifier": "confirmed", "condition": null, "source_ids": ["g-551-comm"], "confidence": 1.0, "review_reason": null}
+     ]},
+    {"id": "GEN-02", "label": "2 MW diesel generator", "order_ids": ["PO-G552"], "finding_ids": [], "forecast": null,
+     "claims": [
+       {"id": "g-c6", "project_id": "gamma", "equipment_id": "GEN-02", "subject": "Pad set and crane pick", "value": "2027-01-27T06:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r3-start"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c7", "project_id": "gamma", "equipment_id": "GEN-02", "subject": "Crane pick decision deadline", "value": "2027-01-22T12:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r3-change"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c8", "project_id": "gamma", "equipment_id": "GEN-02", "subject": "Responsible for load bank", "value": "Kestrel Gensets", "qualifier": "confirmed", "condition": null, "source_ids": ["g-552-loadbank"], "confidence": 1.0, "review_reason": null}
+     ]},
+    {"id": "UPS-B1", "label": "UPS module", "order_ids": ["PO-G551"], "finding_ids": [], "forecast": null,
+     "claims": [
+       {"id": "g-c9", "project_id": "gamma", "equipment_id": "UPS-B1", "subject": "Battery room install", "value": "2027-02-10T08:00:00+04:00", "qualifier": "confirmed", "condition": null, "source_ids": ["g-r5-start"], "confidence": 1.0, "review_reason": null},
+       {"id": "g-c10", "project_id": "gamma", "equipment_id": "UPS-B1", "subject": "Site arrival", "value": "2027-01-29", "qualifier": "confirmed", "condition": null, "source_ids": ["g-mail-ups"], "confidence": 0.93, "review_reason": null}
+     ]}
+  ],
+  "messages": [
+    {"id": "g-m1", "project_id": "gamma", "role": "supplier", "text": "SWG-3A: ex-works in the week of 18 January, subject to FAT sign-off.", "created_at": "2027-01-08T15:20:00+04:00", "run_id": null, "source_ids": ["g-mail-swg"]},
+    {"id": "g-m2", "project_id": "gamma", "role": "supplier", "text": "UPS-B1 delivery to site is confirmed for 29 January 2027.", "created_at": "2027-01-09T11:05:00+04:00", "run_id": null, "source_ids": ["g-mail-ups"]}
+  ]
+}
