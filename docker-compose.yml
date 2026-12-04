@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: amber-cue-backend
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - amber_cue_storage:/app/backend/storage
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        VITE_API_URL: /api/v1
+        VITE_USE_MOCKS: "false"
+    container_name: amber-cue-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Optional local PostgreSQL for offline dev (run with: docker compose --profile local-db up)
+  postgres:
+    image: postgres:16-alpine
+    container_name: amber-cue-postgres
+    profiles:
+      - local-db
+    environment:
+      POSTGRES_USER: amber
+      POSTGRES_PASSWORD: amber
+      POSTGRES_DB: amber_cue
+    ports:
+      - "5432:5432"
+    volumes:
+      - amber_cue_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amber -d amber_cue"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  amber_cue_storage:
+  amber_cue_pgdata:
