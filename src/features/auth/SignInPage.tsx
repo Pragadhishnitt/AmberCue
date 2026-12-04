@@ -1,17 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, KeyRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { getAmberApi, isMockMode } from "@/api/client";
 import { AmberError } from "@/api/errors";
-import { BrandWordmark } from "@/components/landing/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ErrorBanner } from "@/components/ui/state-panels";
+import { AuthShell } from "./AuthShell";
 import { useSession } from "./SessionContext";
 
 const signInSchema = z.object({
@@ -63,26 +63,8 @@ export function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-      <header className="border-b border-border bg-ivory">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link to="/" className="inline-flex items-center rounded-control">
-            <BrandWordmark />
-          </Link>
-          {session && (
-            <Link
-              to="/projects"
-              className="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-3 py-1.5 text-sm font-medium text-charcoal hover:bg-surface-subtle"
-            >
-              Continue to Projects
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          )}
-        </div>
-      </header>
-
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md">
+    <AuthShell showContinue={Boolean(session)}>
+      <Card className="w-full max-w-md shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-xl">
               <KeyRound className="h-5 w-5 text-amber" aria-hidden="true" />
@@ -174,7 +156,6 @@ export function SignInPage() {
             </p>
           </CardContent>
         </Card>
-      </main>
-    </div>
+    </AuthShell>
   );
 }

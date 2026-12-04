@@ -1,4 +1,10 @@
-import { useEffect, useState } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 interface NetworkInfoLike {
   saveData?: boolean;
@@ -20,211 +26,247 @@ function shouldSkipVideo(): boolean {
 }
 
 /**
- * Pure React + SVG isometric 3D industrial rigging & engineering-drawing backdrop.
- * Renders immediately as the fallback when video/poster files are absent.
+ * 3D undulating particle-wave canvas with warm brownish-orange / amber dots.
  */
-function ArchitecturalBackdrop3D() {
+function ParticleWaveCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    let animationId = 0;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    const cols = 46;
+    const rows = 30;
+    const sep = 46;
+    let phase = 0;
+
+    const drawFrame = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      const fov = 420;
+      const camY = 175;
+      const camZ = 560;
+      const centerX = width * 0.5;
+      const horizonY = height * 0.44;
+
+      for (let ix = 0; ix < cols; ix++) {
+        for (let iz = 0; iz < rows; iz++) {
+          const x3d = (ix - cols / 2) * sep;
+          const z3d = iz * sep - (rows * sep) / 2;
+
+          const waveY =
+            Math.sin((ix + phase) * 0.28) * 34 +
+            Math.cos((iz + phase) * 0.34) * 34;
+
+          const depth = z3d + camZ;
+          if (depth <= 20) continue;
+
+          const scale = fov / depth;
+          const x2d = centerX + x3d * scale;
+          const y2d = horizonY + (waveY + camY) * scale;
+
+          if (x2d < -10 || x2d > width + 10 || y2d < -10 || y2d > height + 10) {
+            continue;
+          }
+
+          const depthRatio = Math.max(0, Math.min(1, 1 - depth / (rows * sep + 220)));
+          const radius = Math.max(0.8, 3.2 * scale);
+          const alpha = 0.16 + depthRatio * 0.62;
+
+          // Warm brownish-orange to amber crest highlight
+          const crest = (waveY + 68) / 136;
+          const r = Math.round(180 + crest * 65);
+          const g = Math.round(83 + crest * 75);
+          const b = Math.round(9 + crest * 22);
+
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x2d, y2d, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    const tick = () => {
+      phase += 0.045;
+      drawFrame();
+      animationId = window.requestAnimationFrame(tick);
+    };
+
+    if (reducedMotion) {
+      drawFrame();
+    } else {
+      animationId = window.requestAnimationFrame(tick);
+    }
+
+    return () => {
+      window.removeEventListener("resize", resize);
+      if (animationId) window.cancelAnimationFrame(animationId);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full opacity-90"
+    />
+  );
+}
+
+/**
+ * Subtle cursor-following warm orange radial spotlight.
+ */
+function CursorOrangeGlow() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rawX = useMotionValue(-9999);
+  const rawY = useMotionValue(-9999);
+  const smoothX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.5 });
+  const smoothY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.5 });
+  const background = useMotionTemplate`radial-gradient(580px circle at ${smoothX}px ${smoothY}px, rgba(234, 88, 12, 0.22) 0%, rgba(217, 119, 6, 0.10) 36%, transparent 70%)`;
+
+  useEffect(() => {
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduced) return;
+
+    const handleMove = (e: PointerEvent) => {
+      const el = containerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      rawX.set(e.clientX - rect.left);
+      rawY.set(e.clientY - rect.top);
+    };
+
+    window.addEventListener("pointermove", handleMove, { passive: true });
+    return () => window.removeEventListener("pointermove", handleMove);
+  }, [rawX, rawY]);
+
+  return (
+    <motion.div
+      ref={containerRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      style={{ background }}
+    />
+  );
+}
+
+/**
+ * Fluid, multi-color aurora gradient backdrop with continuous organic movement.
+ */
+function AnimatedGradientBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 overflow-hidden bg-[#181715]"
+      className="absolute inset-0 overflow-hidden bg-[#0e0c10]"
     >
-      <div className="blueprint-grid absolute inset-0 opacity-90" />
-
-      {/* Warm directional engineering lighting */}
+      {/* Base deep gradient wash */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 75% 65% at 72% 45%, rgba(180, 83, 9, 0.22), transparent 70%), linear-gradient(125deg, rgba(24, 23, 21, 0.94) 15%, rgba(27, 27, 29, 0.72) 55%, rgba(24, 23, 21, 0.92) 100%)",
+            "radial-gradient(ellipse 100% 80% at 50% 0%, rgba(45, 27, 20, 0.75) 0%, #0e0c10 70%)",
         }}
       />
 
-      {/* Isometric 3D crane + chiller elevation CAD vector */}
-      <div
-        className="pointer-events-none absolute -right-10 top-1/2 hidden w-[640px] -translate-y-1/2 opacity-45 lg:block"
+      {/* Orb 1: Warm Amber Gold (top-left sweeping right) */}
+      <motion.div
+        className="absolute -left-[12%] -top-[10%] h-[620px] w-[620px] rounded-full blur-[95px]"
         style={{
-          perspective: "1100px",
+          background:
+            "radial-gradient(circle, rgba(245, 158, 11, 0.42) 0%, rgba(217, 119, 6, 0.22) 45%, transparent 72%)",
         }}
-      >
-        <div
-          style={{
-            transform: "rotateX(14deg) rotateY(-18deg)",
-            transformStyle: "preserve-3d",
-          }}
-        >
-          <svg
-            viewBox="0 0 640 460"
-            fill="none"
-            className="h-auto w-full"
-            aria-hidden="true"
-          >
-            {/* Isometric floor datum grid */}
-            <path
-              d="M80 340 L320 220 L560 340 L320 440 Z"
-              stroke="#FAF7F0"
-              strokeOpacity="0.18"
-              strokeWidth="1"
-              fill="#1E1D1A"
-              fillOpacity="0.55"
-            />
-            <path
-              d="M140 310 L380 410 M200 280 L440 380 M260 250 L500 350 M140 370 L380 250 M200 400 L440 280 M260 420 L500 310"
-              stroke="#FAF7F0"
-              strokeOpacity="0.09"
-              strokeWidth="1"
-            />
+        animate={{
+          x: [0, 220, 90, 0],
+          y: [0, 140, 240, 0],
+          scale: [1, 1.22, 0.92, 1],
+        }}
+        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-            {/* 3D Mechanical Pad */}
-            <path
-              d="M235 335 L340 282 L445 335 L340 388 Z"
-              fill="#272521"
-              stroke="#B45309"
-              strokeOpacity="0.65"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M235 335 L235 351 L340 404 L340 388 Z"
-              fill="#1D1C19"
-              stroke="#FAF7F0"
-              strokeOpacity="0.2"
-              strokeWidth="1"
-            />
-            <path
-              d="M445 335 L445 351 L340 404 L340 388 Z"
-              fill="#151412"
-              stroke="#FAF7F0"
-              strokeOpacity="0.2"
-              strokeWidth="1"
-            />
+      {/* Orb 2: Burnt Copper / Terracotta (right sweeping down-left) */}
+      <motion.div
+        className="absolute -right-[10%] top-[8%] h-[680px] w-[680px] rounded-full blur-[110px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(234, 88, 12, 0.38) 0%, rgba(180, 83, 9, 0.20) 50%, transparent 74%)",
+        }}
+        animate={{
+          x: [0, -240, -100, 0],
+          y: [0, 180, -80, 0],
+          scale: [1.05, 0.88, 1.18, 1.05],
+        }}
+        transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-            {/* 3D Chiller CH-01 Isometric Enclosure */}
-            <path
-              d="M256 266 L340 224 L424 266 L340 308 Z"
-              fill="#2F2C26"
-              stroke="#FAF7F0"
-              strokeOpacity="0.42"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M256 266 L256 328 L340 370 L340 308 Z"
-              fill="#22201C"
-              stroke="#FAF7F0"
-              strokeOpacity="0.34"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M424 266 L424 328 L340 370 L340 308 Z"
-              fill="#1A1916"
-              stroke="#FAF7F0"
-              strokeOpacity="0.28"
-              strokeWidth="1.2"
-            />
-            {/* Top condenser fan rings */}
-            <ellipse
-              cx="316"
-              cy="266"
-              rx="20"
-              ry="10"
-              stroke="#B45309"
-              strokeOpacity="0.75"
-              strokeWidth="1.3"
-            />
-            <ellipse
-              cx="364"
-              cy="266"
-              rx="20"
-              ry="10"
-              stroke="#B45309"
-              strokeOpacity="0.75"
-              strokeWidth="1.3"
-            />
+      {/* Orb 3: Deep Indigo / Plum accent for rich color contrast */}
+      <motion.div
+        className="absolute left-[22%] top-[28%] h-[640px] w-[640px] rounded-full blur-[115px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(124, 58, 237, 0.14) 48%, transparent 74%)",
+        }}
+        animate={{
+          x: [-80, 180, -40, -80],
+          y: [60, -120, 90, 60],
+          scale: [0.95, 1.2, 1, 0.95],
+        }}
+        transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-            {/* Rigging Slings & Crane Hook Elevation */}
-            <line
-              x1="340"
-              y1="38"
-              x2="340"
-              y2="146"
-              stroke="#B45309"
-              strokeWidth="1.6"
-              strokeDasharray="5 4"
-            />
-            <rect
-              x="332"
-              y="146"
-              width="16"
-              height="18"
-              rx="3"
-              fill="#B45309"
-              fillOpacity="0.85"
-            />
-            <path
-              d="M340 164 L264 262 M340 164 L416 262 M340 164 L340 224"
-              stroke="#FAF7F0"
-              strokeOpacity="0.55"
-              strokeWidth="1.1"
-            />
+      {/* Orb 4: Lower warm amber glow behind "How it works" */}
+      <motion.div
+        className="absolute -bottom-[14%] right-[12%] h-[620px] w-[620px] rounded-full blur-[105px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(217, 119, 6, 0.34) 0%, rgba(180, 83, 9, 0.16) 48%, transparent 74%)",
+        }}
+        animate={{
+          x: [0, -200, 110, 0],
+          y: [0, -130, -40, 0],
+          scale: [1, 1.16, 0.9, 1],
+        }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-            {/* Crane Jib Truss */}
-            <path
-              d="M70 46 L520 46 M70 68 L520 68 M110 46 L140 68 L170 46 L200 68 L230 46 L260 68 L290 46 L320 68 L350 46 L380 68 L410 46 L440 68 L470 46"
-              stroke="#FAF7F0"
-              strokeOpacity="0.28"
-              strokeWidth="1"
-            />
-            <rect
-              x="328"
-              y="40"
-              width="24"
-              height="32"
-              rx="2"
-              fill="#272521"
-              stroke="#B45309"
-              strokeWidth="1.2"
-            />
+      {/* Flowing diagonal gradient ribbon */}
+      <motion.div
+        className="absolute -inset-y-24 w-[70%] opacity-40 blur-3xl"
+        style={{
+          background:
+            "linear-gradient(110deg, transparent 15%, rgba(245, 158, 11, 0.22) 45%, rgba(99, 102, 241, 0.16) 65%, transparent 88%)",
+        }}
+        animate={{ x: ["-45%", "125%"] }}
+        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
+      />
 
-            {/* Engineering Dimension Callout Lines */}
-            <line
-              x1="468"
-              y1="224"
-              x2="468"
-              y2="370"
-              stroke="#B45309"
-              strokeOpacity="0.6"
-              strokeWidth="1"
-            />
-            <line
-              x1="462"
-              y1="224"
-              x2="474"
-              y2="224"
-              stroke="#B45309"
-              strokeOpacity="0.6"
-              strokeWidth="1"
-            />
-            <line
-              x1="462"
-              y1="370"
-              x2="474"
-              y2="370"
-              stroke="#B45309"
-              strokeOpacity="0.6"
-              strokeWidth="1"
-            />
-            <text
-              x="480"
-              y="300"
-              fill="#FAF7F0"
-              fillOpacity="0.62"
-              fontSize="11"
-              fontFamily="Geist Mono, monospace"
-            >
-              CH-01 · 09:00 LIFT
-            </text>
-          </svg>
-        </div>
-      </div>
+      <ParticleWaveCanvas />
+      <CursorOrangeGlow />
     </div>
   );
 }
@@ -256,14 +298,14 @@ export function BackgroundVideo({
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#181715]">
-      <ArchitecturalBackdrop3D />
+    <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#0e0c10]">
+      <AnimatedGradientBackdrop />
 
       {!posterFailed && skipVideo && (
         <img
           src={posterSrc}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
           onError={() => setPosterFailed(true)}
         />
       )}
@@ -277,7 +319,7 @@ export function BackgroundVideo({
           preload="metadata"
           poster={posterFailed ? undefined : posterSrc}
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
           onError={() => setVideoFailed(true)}
         >
           <source src={webmSrc} type="video/webm" />
@@ -285,13 +327,13 @@ export function BackgroundVideo({
         </video>
       )}
 
-      {/* Dark warm gradient overlay to guarantee WCAG AA contrast */}
+      {/* Subtle vignette for crisp text contrast without flattening the gradient */}
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(95deg, rgba(24, 23, 21, 0.88) 0%, rgba(24, 23, 21, 0.72) 52%, rgba(24, 23, 21, 0.62) 100%)",
+            "radial-gradient(ellipse 90% 85% at 50% 45%, rgba(14, 12, 16, 0.15) 0%, rgba(14, 12, 16, 0.62) 100%)",
         }}
       />
     </div>

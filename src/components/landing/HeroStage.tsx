@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 
 const HeroScene = lazy(() =>
@@ -51,9 +52,11 @@ export function HeroStage() {
   const enabled = useWebGLHero();
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
-      className="relative h-[250px] overflow-hidden rounded-card border border-white/10 bg-[#161513] shadow-soft sm:h-[300px]"
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+      className="relative h-[250px] overflow-hidden rounded-card border border-white/10 bg-[#161513] shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)] sm:h-[300px]"
     >
       {enabled ? (
         <Suspense fallback={<HeroStageFallback />}>
@@ -70,6 +73,6 @@ export function HeroStage() {
           Site model
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }
