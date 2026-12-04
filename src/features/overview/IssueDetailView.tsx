@@ -106,14 +106,14 @@ export function IssueDetailView() {
               {finding.equipment_id}
             </Link>
           )}
-          <h2 className="text-lg font-semibold text-charcoal">
+          <h2 className="text-lg font-semibold text-ivory">
             {finding.activity}
           </h2>
         </div>
 
         <Link
           to={`/projects/${encodeURIComponent(project.id)}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-charcoal"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory/70 hover:text-ivory"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Overview

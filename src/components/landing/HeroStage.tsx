@@ -56,7 +56,7 @@ export function HeroStage() {
       aria-hidden="true"
       whileHover={{ y: -8 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="relative h-[250px] overflow-hidden rounded-card border border-white/10 bg-[#161513] shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)] sm:h-[300px]"
+      className="relative h-[250px] overflow-hidden rounded-card border border-transparent bg-[#161513] shadow-[0_0_28px_rgba(245,158,11,0.34),0_16px_40px_-10px_rgba(234,88,12,0.42)] transition-[border-color,box-shadow] duration-200 hover:border-amber/60 hover:shadow-[0_0_44px_rgba(245,158,11,0.58),0_24px_56px_-10px_rgba(234,88,12,0.68)] sm:h-[300px]"
     >
       {enabled ? (
         <Suspense fallback={<HeroStageFallback />}>

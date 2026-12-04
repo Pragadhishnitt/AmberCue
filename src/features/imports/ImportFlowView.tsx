@@ -243,10 +243,10 @@ export function ImportFlowView() {
     return (
       <div className="space-y-6">
         <div>
-          <h2 className="text-base font-semibold text-charcoal">
+          <h2 className="text-base font-semibold text-ivory">
             Upload project documents
           </h2>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-ivory/70">
             Select 1 to 10 text-based PDFs or CSV schedules (up to 20 MiB
             total). Amber prepares an editable draft before publishing.
           </p>
@@ -346,11 +346,11 @@ export function ImportFlowView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-charcoal">
+          <h2 className="text-base font-semibold text-ivory">
             Review import draft{" "}
             <span className="font-mono-num text-amber">{draft.id}</span>
           </h2>
-          <p className="text-xs font-mono-num text-muted">
+          <p className="text-xs font-mono-num text-ivory/70">
             Status: {draft.status} · Version v{draftVersion} ·{" "}
             {draft.documents.map((d) => d.filename).join(", ")}
           </p>

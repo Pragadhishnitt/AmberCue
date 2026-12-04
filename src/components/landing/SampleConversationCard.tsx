@@ -7,7 +7,7 @@ export function SampleConversationCard() {
       aria-label="Sample conversation"
       whileHover={{ y: -8 }}
       transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full rounded-card border border-border bg-surface p-5 text-charcoal shadow-soft transition-[border-color,box-shadow] duration-200 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)] sm:p-6"
+      className="w-full rounded-card border border-transparent bg-surface p-5 text-charcoal shadow-[0_0_40px_rgba(245,158,11,0.48),0_18px_46px_-8px_rgba(234,88,12,0.58)] transition-[border-color,box-shadow] duration-200 hover:border-amber/70 hover:shadow-[0_0_54px_rgba(245,158,11,0.68),0_24px_60px_-8px_rgba(234,88,12,0.78)] sm:p-6"
     >
       <div className="flex items-center justify-between gap-3 border-b border-border pb-3.5">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted">

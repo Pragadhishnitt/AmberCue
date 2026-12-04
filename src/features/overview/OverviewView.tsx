@@ -42,7 +42,7 @@ export function OverviewView() {
   if (overviewQuery.isError) {
     return (
       <div className="space-y-3">
-        <h2 className="text-base font-semibold text-charcoal">
+        <h2 className="text-base font-semibold text-ivory">
           Procurement risk queue unavailable
         </h2>
         <ErrorBanner
@@ -68,12 +68,12 @@ export function OverviewView() {
   return (
     <div className="space-y-6">
       {project.status === "draft" && (
-        <div className="rounded-card border border-amber-border bg-amber-tint p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-card border border-amber/40 bg-amber-950/50 p-4 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md">
           <div className="space-y-0.5 text-sm">
-            <p className="font-semibold text-charcoal">
+            <p className="font-semibold text-ivory">
               Draft project awaiting confirmed documents
             </p>
-            <p className="text-muted">
+            <p className="text-ivory/80">
               Upload purchase orders and schedules, then confirm the extracted
               draft before Cue ranks risks.
             </p>
@@ -89,10 +89,10 @@ export function OverviewView() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-charcoal">
+          <h2 className="text-base font-semibold text-ivory">
             Priority issues
           </h2>
-          <p className="text-sm text-muted">
+          <p className="text-sm text-ivory/70">
             Ordered by nearest decision deadline and unresolved dependencies.
           </p>
         </div>
@@ -138,7 +138,10 @@ export function OverviewView() {
           {findings.map((finding) => {
             const hasOpenReview = openReviewsByFinding.has(finding.id);
             return (
-              <Card key={finding.id}>
+              <Card
+                key={finding.id}
+                className="transition-all duration-200 hover:-translate-y-1.5 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)]"
+              >
                 <CardHeader>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">

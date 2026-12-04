@@ -26,6 +26,7 @@ import {
 import { getAmberApi } from "@/api/client";
 import { AmberError } from "@/api/errors";
 import { queryKeys } from "@/api/queryKeys";
+import { BackgroundVideo } from "@/components/landing/BackgroundVideo";
 import { BrandWordmark } from "@/components/landing/BrandMark";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -116,8 +117,9 @@ export function ProjectLayout() {
 
   if (projectQuery.isLoading && !activeProject) {
     return (
-      <div className="min-h-screen bg-ivory p-6">
-        <div className="mx-auto max-w-5xl">
+      <div className="relative min-h-screen overflow-hidden bg-[#0e0c10] p-6">
+        <BackgroundVideo />
+        <div className="relative z-10 mx-auto max-w-5xl">
           <LoadingSkeleton rows={4} />
         </div>
       </div>
@@ -128,8 +130,9 @@ export function ProjectLayout() {
     const err = projectQuery.error;
     const isNotFound = err instanceof AmberError && err.status === 404;
     return (
-      <div className="min-h-screen bg-ivory p-6">
-        <div className="mx-auto max-w-2xl space-y-4">
+      <div className="relative min-h-screen overflow-hidden bg-[#0e0c10] p-6">
+        <BackgroundVideo />
+        <div className="relative z-10 mx-auto max-w-2xl space-y-4">
           <ErrorBanner
             error={err}
             onRetry={() => void projectQuery.refetch()}
@@ -170,8 +173,8 @@ export function ProjectLayout() {
               cn(
                 "flex items-center justify-between gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-amber-tint text-amber"
-                  : "text-charcoal hover:bg-surface-subtle"
+                  ? "bg-amber/20 text-amber-300"
+                  : "text-ivory/80 hover:bg-white/10 hover:text-ivory"
               )
             }
           >
@@ -191,17 +194,17 @@ export function ProjectLayout() {
   );
 
   const renderSidebarHeader = () => (
-    <div className="space-y-3 border-b border-border p-4">
+    <div className="space-y-3 border-b border-white/[0.06] p-4">
       <div className="flex items-center justify-between">
         <Link to="/projects" className="inline-flex items-center rounded-control">
-          <BrandWordmark />
+          <BrandWordmark dark />
         </Link>
       </div>
 
       <div className="space-y-1.5">
         <label
           htmlFor="project-selector"
-          className="text-[11px] font-medium uppercase tracking-wider text-muted"
+          className="text-[11px] font-medium uppercase tracking-wider text-ivory/60"
         >
           Active project
         </label>
@@ -212,7 +215,11 @@ export function ProjectLayout() {
             navigate(`/projects/${encodeURIComponent(nextId)}`);
           }}
         >
-          <SelectTrigger id="project-selector" aria-label="Select project">
+          <SelectTrigger
+            id="project-selector"
+            aria-label="Select project"
+            className="border-white/15 bg-white/[0.06] text-ivory"
+          >
             <SelectValue placeholder="Choose project" />
           </SelectTrigger>
           <SelectContent>
@@ -237,7 +244,7 @@ export function ProjectLayout() {
         >
           {formatAutomationDisplay(activeProject.settings)}
         </StatusBadge>
-        <p className="font-mono-num text-[11px] text-muted">
+        <p className="font-mono-num text-[11px] text-ivory/60">
           As of {formatShortTime(activeProject.as_of, activeProject.timezone)} ·
           Rev {activeProject.evidence_revision}
         </p>
@@ -254,9 +261,11 @@ export function ProjectLayout() {
         suppliers,
       }}
     >
-      <div className="min-h-screen flex flex-col lg:h-screen lg:flex-row lg:overflow-hidden bg-ivory text-charcoal">
+      <div className="relative min-h-screen flex flex-col lg:h-screen lg:flex-row lg:overflow-hidden bg-[#0e0c10] text-ivory">
+        <BackgroundVideo />
+
         {/* Mobile top header */}
-        <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-2.5 lg:hidden">
+        <header className="relative z-10 flex items-center justify-between border-b border-white/[0.06] bg-white/[0.03] px-4 py-2.5 backdrop-blur-md lg:hidden">
           <div className="flex items-center gap-2 min-w-0">
             <Button
               type="button"
@@ -268,10 +277,10 @@ export function ProjectLayout() {
               <Menu className="h-5 w-5" />
             </Button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">
+              <p className="truncate text-sm font-semibold text-ivory">
                 {activeProject.name}
               </p>
-              <p className="truncate text-[11px] text-muted">
+              <p className="truncate text-[11px] text-ivory/65">
                 {formatAutomationDisplay(activeProject.settings)}
               </p>
             </div>
@@ -289,13 +298,13 @@ export function ProjectLayout() {
         </header>
 
         {/* Desktop Left Navigation */}
-        <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-border bg-surface">
+        <aside className="relative z-10 hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-sm">
           {renderSidebarHeader()}
           <div className="flex-1 overflow-y-auto p-3">{renderNavLinks()}</div>
-          <div className="border-t border-border p-3 space-y-2">
+          <div className="border-t border-white/[0.06] p-3 space-y-2">
             <Link
               to="/projects"
-              className="flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-subtle hover:text-charcoal"
+              className="flex items-center gap-2 rounded-control px-3 py-1.5 text-xs font-medium text-ivory/65 hover:bg-white/10 hover:text-ivory"
             >
               <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
               All projects
@@ -303,7 +312,7 @@ export function ProjectLayout() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex w-full items-center gap-2 rounded-control px-3 py-1.5 text-xs font-medium text-muted hover:bg-surface-subtle hover:text-charcoal"
+              className="flex w-full items-center gap-2 rounded-control px-3 py-1.5 text-xs font-medium text-ivory/65 hover:bg-white/10 hover:text-ivory"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               Sign out ({session?.username})
@@ -312,12 +321,12 @@ export function ProjectLayout() {
         </aside>
 
         {/* Centre Workspace */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+        <main className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="mx-auto max-w-4xl space-y-6">
             {/* Project banner */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-xl font-semibold tracking-tight text-charcoal">
+                <h1 className="bg-gradient-to-r from-ivory via-amber-200 to-amber-400 bg-clip-text text-xl font-semibold tracking-tight text-transparent">
                   {activeProject.name}
                 </h1>
                 <StatusBadge
@@ -340,17 +349,19 @@ export function ProjectLayout() {
                 )}
               </div>
 
-              <span className="font-mono-num text-xs text-muted">
+              <span className="font-mono-num text-xs text-ivory/65">
                 {activeProject.timezone}
               </span>
             </div>
 
-            <Outlet />
+            <div className="text-ivory">
+              <Outlet />
+            </div>
           </div>
         </main>
 
         {/* Desktop Right Amber Panel */}
-        <aside className="hidden lg:block lg:w-96 lg:shrink-0 border-l border-border bg-surface">
+        <aside className="relative z-10 hidden lg:block lg:w-96 lg:shrink-0 border-l border-white/[0.06] bg-white/[0.02] text-ivory backdrop-blur-sm">
           <AmberPanel
             workspaceId={workspaceId}
             project={activeProject}

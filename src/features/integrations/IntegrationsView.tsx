@@ -127,10 +127,10 @@ export function IntegrationsView() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">
+        <h2 className="text-base font-semibold text-ivory">
           Cue MCP integration tokens
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ivory/70">
           Project-scoped bearer tokens for external Streamable HTTP MCP clients
           reading Cue specialists.
         </p>
@@ -172,7 +172,7 @@ export function IntegrationsView() {
       </Card>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-charcoal">Active & revoked tokens</h3>
+        <h3 className="text-sm font-semibold text-ivory">Active &amp; revoked tokens</h3>
         {tokensQuery.isLoading ? (
           <LoadingSkeleton rows={2} />
         ) : tokensQuery.isError ? (
