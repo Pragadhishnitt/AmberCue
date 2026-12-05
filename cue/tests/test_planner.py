@@ -182,3 +182,23 @@ def test_conflicting_responsibility_assignments_trigger_review(amber):
     result = plan(a, "ch-01-startup-test-startup-technician")
     assert result["action"] == "request_review"
     assert "Conflicting responsibility" in result["review_reason"]
+
+
+def test_a_fact_quotes_the_source_that_states_the_value_not_the_unit_heading():
+    from types import SimpleNamespace
+
+    from cue.analysis import quote
+    from cue.facts import ClaimView
+
+    snap = SimpleNamespace(messages={}, sources={
+        "unit": {"kind": "pdf", "page": 2, "excerpt": "AHU-07 / dispatch update"},
+        "update": {"kind": "pdf", "page": 2, "excerpt": "Targeting factory dispatch on 9 December, pending the fan test."},
+    })
+
+    def claim(value, source_ids):
+        return ClaimView({"id": "c1", "subject": "targeted factory dispatch", "value": value, "source_ids": source_ids}, "AHU-07", 0)
+
+    sentence = 'Document page 2: "Targeting factory dispatch on 9 December, pending the fan test."'
+    assert quote(claim("9 December, pending the fan test", ["unit", "update"]), snap) == sentence
+    # When no source repeats the value word for word, the first source on record is kept.
+    assert quote(claim("2026-12-09", ["unit", "update"]), snap) == 'Document page 2: "AHU-07 / dispatch update"'
