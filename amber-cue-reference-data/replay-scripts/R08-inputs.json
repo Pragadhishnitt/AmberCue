@@ -1,0 +1,71 @@
+{
+  "id": "R08",
+  "title": "Missing components behind a delivered cabinet",
+  "project_id": "R08",
+  "timezone": "Asia/Kolkata",
+  "initial_time": "2026-12-07T09:00:00+05:30",
+  "equipment_id": "CH-21",
+  "initial_project_records": [
+    {
+      "id": "R08-project",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "project"
+      },
+      "text": "Project Harbour Tower. Timezone Asia/Kolkata. Snapshot 7 December 2026 at 09:00 IST."
+    },
+    {
+      "id": "R08-schedule",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "schedule"
+      },
+      "text": "Lift or unload CH-21 on 10 December 2026 at 09:00 IST. Last free change to the booking is 8 December 2026 at 12:00 IST. Cooling startup is scheduled on 15 December 2026 at 10:00 IST."
+    },
+    {
+      "id": "R08-responsibility",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "responsibility"
+      },
+      "text": "The owner purchases CH-21. West MEP installs it. North Plant provides a manufacturer startup technician, books the visit and supplies evidence for this equipment and the scheduled test. The site manager owns unloading access and receiving crew. The installer owns installation completion and the power-isolation release."
+    }
+  ],
+  "setup": "PO-71 requires one CH-21 assembly and two documented mounting kits MK-1/MK-2. Startup requires installed complete assembly. Automation off.",
+  "events": [
+    {
+      "id": "R08-event-1",
+      "at": "2026-12-07T09:00:00+05:30",
+      "actor": "receipt",
+      "text": "Main CH-21 assembly received; both required mounting kits excluded from this receipt."
+    },
+    {
+      "id": "R08-event-2",
+      "at": "2026-12-07T09:15:00+05:30",
+      "actor": "manager",
+      "text": "Approve the exact mounting-kit question."
+    },
+    {
+      "id": "R08-event-3",
+      "at": "2026-12-07T10:00:00+05:30",
+      "actor": "supplier",
+      "text": "MK-1 arrives tomorrow. MK-2 has not passed inspection."
+    },
+    {
+      "id": "R08-event-4",
+      "at": "2026-12-08T10:00:00+05:30",
+      "actor": "receipt",
+      "text": "Signed receipt for MK-1 matches this order. MK-2 not received."
+    },
+    {
+      "id": "R08-event-5",
+      "at": "2026-12-09T10:00:00+05:30",
+      "actor": "receipt",
+      "text": "Signed receipt for MK-2 now matches this order. Installation completion is still absent."
+    }
+  ],
+  "event_reading_rule": "Reveal only events at or before the current simulated clock. The answer-key file is evaluator-only."
+}

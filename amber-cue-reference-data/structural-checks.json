@@ -1,0 +1,25 @@
+{
+  "case_count": 120,
+  "category_count": 12,
+  "project_template_count": 12,
+  "split_counts": {
+    "development": 71,
+    "validation": 25,
+    "reserved_evaluation": 24
+  },
+  "replay_script_count": 8,
+  "replay_event_count": 43,
+  "checks_passed": [
+    "Unique case and evidence IDs",
+    "Answer key paired by case ID",
+    "Family kept in one split",
+    "Referenced evidence exists in that case",
+    "Recipients exist in scoped contacts",
+    "Supported forecast bounds are ordered",
+    "Unknown forecasts have null bounds",
+    "Closure scope does not overlap retained blockers",
+    "Sources available at scenario snapshot",
+    "Replay events chronological and paired"
+  ],
+  "live_model_evaluation_performed": false
+}

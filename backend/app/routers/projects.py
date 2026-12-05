@@ -17,6 +17,8 @@ from app.idempotency import (
 )
 from app.models import Project
 from app.schemas.projects import NewProject, ProjectChange, ProjectOut, ProjectSettingsOut
+from app.services.assessment import propagate_automation_change, sync_project_assessment
+from app.services.cue_client import McpClientError
 from app.services.project_mapper import (
     compute_project_settings,
     get_workspace_auto_follow_up,
@@ -176,7 +178,13 @@ def create_sample(
             return JSONResponse(status_code=replay.status_code, content=replay.response_body)
         raise ApiException(status_code=409, code="idempotency_conflict", message="Conflicting request.") from exc
 
-    return out
+    try:
+        sync_project_assessment(db, project, emit_events=False)
+        db.commit()
+    except McpClientError:
+        db.rollback()
+
+    return to_project_out(project, ws_auto)
 
 
 @router.get("/{project_id}", response_model=ProjectOut, status_code=status.HTTP_200_OK)
@@ -256,8 +264,11 @@ def set_project_settings(
             current_version=current.settings_version,
         )
 
-    # TODO: When follow_ups and events tables are added, propagate effective
-    # automation changes to queued follow-ups and emit project.updated here.
+    project = db.scalar(
+        select(Project).where(Project.id == project_id, Project.workspace_id == workspace_id)
+    )
+    if project is not None:
+        propagate_automation_change(db, project)
     db.commit()
 
     ws_auto = get_workspace_auto_follow_up(db, workspace_id)

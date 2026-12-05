@@ -1,0 +1,134 @@
+[
+  {
+    "id": "chiller",
+    "name": "Harbour Tower",
+    "equipment_id": "CH-21",
+    "label": "Chiller",
+    "supplier": "North Plant",
+    "supplier_contact": "Priya Shah",
+    "installer": "West MEP",
+    "test": "Cooling startup",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "ahu",
+    "name": "Cedar Hospital",
+    "equipment_id": "AHU-12",
+    "label": "Air handling unit",
+    "supplier": "Ventra Air",
+    "supplier_contact": "Leena Rao",
+    "installer": "Eastline Mechanical",
+    "test": "Air-system startup",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "generator",
+    "name": "Meadow Campus",
+    "equipment_id": "GEN-03",
+    "label": "Standby generator",
+    "supplier": "Prime Engine",
+    "supplier_contact": "Omar Aziz",
+    "installer": "Gridline Services",
+    "test": "Generator commissioning",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "ups",
+    "name": "Quartz Data Hall",
+    "equipment_id": "UPS-04",
+    "label": "Uninterruptible power supply",
+    "supplier": "Continuum Power",
+    "supplier_contact": "Ada Chen",
+    "installer": "VoltWorks",
+    "test": "UPS startup",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "pump",
+    "name": "Orchard Utility",
+    "equipment_id": "P-18",
+    "label": "Water pump",
+    "supplier": "Flowcraft",
+    "supplier_contact": "Nikhil Sen",
+    "installer": "Aqua Install",
+    "test": "Pump wet test",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "transformer",
+    "name": "Birch Substation",
+    "equipment_id": "TX-09",
+    "label": "Transformer",
+    "supplier": "Coreline",
+    "supplier_contact": "Rosa Diaz",
+    "installer": "Bay Electrical",
+    "test": "Transformer energization",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "lift",
+    "name": "Fern Terminal",
+    "equipment_id": "LFT-02",
+    "label": "Goods lift",
+    "supplier": "Ascend Works",
+    "supplier_contact": "Ivy Morgan",
+    "installer": "Frame Install",
+    "test": "Lift acceptance",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "ahu2",
+    "name": "Kestrel Lab",
+    "equipment_id": "AHU-31",
+    "label": "Air handling unit",
+    "supplier": "Airbridge",
+    "supplier_contact": "Noah Singh",
+    "installer": "Lab MEP",
+    "test": "Air-system handover",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "bms",
+    "name": "Maple Complex",
+    "equipment_id": "BMS-06",
+    "label": "Building controls panel",
+    "supplier": "Signal Systems",
+    "supplier_contact": "Maya Cole",
+    "installer": "Control Link",
+    "test": "Controls integration",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "cooler",
+    "name": "Pine Factory",
+    "equipment_id": "CL-16",
+    "label": "Process cooler",
+    "supplier": "Therma Unit",
+    "supplier_contact": "Luca Moretti",
+    "installer": "Plant Services",
+    "test": "Process cooling test",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "ats",
+    "name": "Delta Facility",
+    "equipment_id": "ATS-08",
+    "label": "Automatic transfer switch",
+    "supplier": "Transfer Grid",
+    "supplier_contact": "Eli Brooks",
+    "installer": "Circuit Works",
+    "test": "Transfer-system test",
+    "timezone": "Asia/Kolkata"
+  },
+  {
+    "id": "fan",
+    "name": "Seabird Warehouse",
+    "equipment_id": "FAN-22",
+    "label": "Extraction fan",
+    "supplier": "Freshflow",
+    "supplier_contact": "Asha Iyer",
+    "installer": "Duct Install",
+    "test": "Ventilation test",
+    "timezone": "Asia/Kolkata"
+  }
+]

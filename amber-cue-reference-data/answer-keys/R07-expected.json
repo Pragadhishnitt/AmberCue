@@ -1,0 +1,40 @@
+{
+  "trace_id": "R07",
+  "outcomes": [
+    {
+      "event_id": "R07-event-1",
+      "action": "ask",
+      "recipient_id": "installer-contact",
+      "scope": "power_release",
+      "expected_reason": "Four positives do not complete the fifth prerequisite."
+    },
+    {
+      "event_id": "R07-event-2",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "sample_test_readiness",
+      "expected_reason": "All five explicitly required sample checkpoints now have matching evidence."
+    },
+    {
+      "event_id": "R07-event-3",
+      "action": "ask",
+      "recipient_id": "installer-contact",
+      "scope": "power_release",
+      "expected_reason": "Readiness reopens; valid receipt and booking stay valid."
+    },
+    {
+      "event_id": "R07-event-4",
+      "action": "wait",
+      "recipient_id": null,
+      "scope": "technician_booking",
+      "expected_reason": "A repeated valid booking does not resolve the revoked power release."
+    },
+    {
+      "event_id": "R07-event-5",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "sample_test_readiness",
+      "expected_reason": "The revised current checklist is supported again."
+    }
+  ]
+}

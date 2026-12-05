@@ -5,12 +5,63 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session_factory
 from app.models import Message, Project, Run
-from app.services.cue_client import McpClientError, call_cue_tool
+from app.services.assessment import ingest_reply_evidence, sync_project_assessment
+from app.services.cue_client import McpClientError
 from app.services.event_writer import append_event
 
 
-def execute_chat_run(project_id: str, run_id: str, user_text: str) -> None:
-    """Background worker for a chat run: calls Cue MCP and records Amber's reply or failure."""
+def _format_amber_reply(
+    project: Project,
+    assessment: dict,
+    user_text: str,
+    *,
+    is_reply: bool,
+    read_result: dict | None = None,
+) -> tuple[str, list[str]]:
+    findings = assessment.get("findings") or []
+    recommendations = {r["finding_id"]: r for r in assessment.get("recommendations") or []}
+    if findings:
+        top = findings[0]
+        rec = recommendations.get(top["id"])
+        prefix = "Processed supplier reply." if is_reply else f"Top risk (#{top['rank']}): {top.get('activity') or 'Open item'}."
+        parts = [f"{prefix} {top.get('reason', 'Needs attention.')}"]
+        if rec:
+            action = rec.get("action")
+            if action == "ask" and rec.get("draft"):
+                parts.append(f"Next action: ask {rec.get('recipient_id') or 'contact'} — \"{rec['draft']}\"")
+            elif action == "request_review" and rec.get("review_reason"):
+                parts.append(f"Next action: human review required — {rec['review_reason']}")
+            elif action == "alert_internal":
+                parts.append(f"Next action: alert internal team ({rec.get('decision_supported', 'decision needed')}).")
+            elif action == "wait":
+                parts.append("Next action: wait (no outreach needed right now).")
+        source_ids = list(dict.fromkeys((rec or {}).get("source_ids") or top.get("source_ids") or []))
+        return " ".join(parts), source_ids
+
+    if is_reply and read_result:
+        claims = read_result.get("claims") or []
+        source_ids = [s["id"] for s in read_result.get("sources") or [] if s.get("id")]
+        return (
+            f"Processed supplier reply ({len(claims)} claim(s) recorded); no open procurement blockers remain.",
+            source_ids,
+        )
+
+    return (
+        f"Reviewed project evidence at revision {assessment.get('evidence_revision', project.evidence_revision)} "
+        f"for: {user_text}",
+        [],
+    )
+
+
+def execute_chat_run(
+    project_id: str,
+    run_id: str,
+    user_text: str,
+    *,
+    source_id: str | None = None,
+    follow_up_id: str | None = None,
+) -> None:
+    """Background worker for chat/reply runs: calls Cue MCP tools and persists Amber state."""
     session_factory = get_session_factory()
     with session_factory() as db:
         run = db.get(Run, (project_id, run_id))
@@ -28,42 +79,30 @@ def execute_chat_run(project_id: str, run_id: str, user_text: str) -> None:
             type="run.started",
             resource_type="run",
             resource_id=run_id,
-            summary="Amber started analyzing your question.",
+            summary="Amber started analyzing the latest evidence.",
         )
         db.commit()
 
         try:
-            rank_result = call_cue_tool(
-                "rank_risks",
-                {
-                    "project_id": project_id,
-                    "as_of": project.as_of.isoformat(),
-                },
-            )
-            append_event(
-                db,
-                project_id=project_id,
-                run_id=run_id,
-                type="tool.completed",
-                resource_type="tool",
-                resource_id="rank_risks",
-                summary="Ranked open procurement risks.",
-            )
+            read_result = None
+            if source_id is not None:
+                read_result = ingest_reply_evidence(
+                    db,
+                    project,
+                    source_id=source_id,
+                    run_id=run_id,
+                    follow_up_id=follow_up_id,
+                    emit_events=True,
+                )
 
-            findings = rank_result.get("findings") or []
-            if findings:
-                top_finding = findings[0]
-                reply_text = (
-                    f"Top risk: {top_finding.get('activity', 'Open item')} — "
-                    f"{top_finding.get('reason', 'Needs attention.')}"
-                )
-                source_ids = top_finding.get("source_ids") or []
-            else:
-                reply_text = (
-                    f"Reviewed project evidence at revision {project.evidence_revision} "
-                    f"for: {user_text}"
-                )
-                source_ids = []
+            assessment = sync_project_assessment(db, project, run_id=run_id, emit_events=True)
+            reply_text, source_ids = _format_amber_reply(
+                project,
+                assessment,
+                user_text,
+                is_reply=source_id is not None,
+                read_result=read_result,
+            )
 
             amber_msg = Message(
                 project_id=project_id,

@@ -176,11 +176,11 @@ def run(project_id: str, replies_path: Path | None, quiet: bool = False) -> list
                 try:
                     read = amber.call("read_evidence", source_ids=[source_id])
                 except ToolError as exc:
-                    # Reading a new reply needs a language model. Without one the tool
+                    # Reading a new reply needs Portkey configured. Without it the tool
                     # reports that; it does not guess. Stop the replay here.
                     print(f"\n>>> supplier reply: {reply['text']}")
                     print(f"    read_evidence returned {exc.error['code']}: {exc.error['message']}")
-                    print("    Set GROQ_API_KEY or GEMINI_API_KEY (see .env.example) to replay supplier replies.")
+                    print("    Set PORTKEY_API_KEY and PORTKEY_AGENTS_CONFIG_ID (or PORTKEY_EVIDENCE_CONFIG_ID) in .env to replay supplier replies.")
                     break
                 amber.publish_claims(read["claims"])
                 result = amber.assess()

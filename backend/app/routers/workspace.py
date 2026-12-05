@@ -1,14 +1,15 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, status
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.deps import AuthContext, get_current_auth, require_csrf
 from app.errors import ApiException
-from app.models import WorkspaceSetting
+from app.models import Project, WorkspaceSetting
 from app.schemas.workspace import WorkspaceChange, WorkspaceSettingsOut
+from app.services.assessment import propagate_automation_change
 
 router = APIRouter(prefix="/api/v1/workspace", tags=["workspace"])
 
@@ -71,8 +72,14 @@ def set_workspace_settings(
             current_version=current.version,
         )
 
-    # TODO: When projects, follow-ups, and events are added, propagate effective
-    # automation changes to inheriting projects and emit project.updated events here.
+    inheriting_projects = db.scalars(
+        select(Project).where(
+            Project.workspace_id == workspace_id,
+            Project.auto_follow_ups_mode == "inherit",
+        )
+    ).all()
+    for proj in inheriting_projects:
+        propagate_automation_change(db, proj)
     db.commit()
 
     return WorkspaceSettingsOut(

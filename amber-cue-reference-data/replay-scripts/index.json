@@ -1,0 +1,42 @@
+[
+  {
+    "id": "R01",
+    "title": "Delivery through wrong-unit booking to matching evidence",
+    "event_count": 8
+  },
+  {
+    "id": "R02",
+    "title": "Known delivery but site crew unconfirmed",
+    "event_count": 5
+  },
+  {
+    "id": "R03",
+    "title": "Responsibility clarified by the manager",
+    "event_count": 5
+  },
+  {
+    "id": "R04",
+    "title": "Beta-like import review",
+    "event_count": 5
+  },
+  {
+    "id": "R05",
+    "title": "Settings, pause and a stale draft",
+    "event_count": 5
+  },
+  {
+    "id": "R06",
+    "title": "Duplicate reply and restart recovery",
+    "event_count": 5
+  },
+  {
+    "id": "R07",
+    "title": "All prerequisites then one revoked",
+    "event_count": 5
+  },
+  {
+    "id": "R08",
+    "title": "Missing components behind a delivered cabinet",
+    "event_count": 5
+  }
+]

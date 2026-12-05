@@ -1,0 +1,40 @@
+{
+  "trace_id": "R05",
+  "outcomes": [
+    {
+      "event_id": "R05-event-1",
+      "action": "request_review",
+      "recipient_id": "site-manager",
+      "scope": "automation",
+      "expected_reason": "Pending automatic ask must return to approval."
+    },
+    {
+      "event_id": "R05-event-2",
+      "action": "queue_approved",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Explicit approval applies only to that question."
+    },
+    {
+      "event_id": "R05-event-3",
+      "action": "hold",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Pause blocks both automatic and approved pending sends."
+    },
+    {
+      "event_id": "R05-event-4",
+      "action": "reassess",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "New answer advances the evidence revision and makes the queued question obsolete."
+    },
+    {
+      "event_id": "R05-event-5",
+      "action": "wait",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Resuming checks the new evidence; it cannot send an already answered question."
+    }
+  ]
+}

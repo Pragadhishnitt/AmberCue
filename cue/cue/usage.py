@@ -10,7 +10,7 @@ import statistics
 from collections import defaultdict
 
 from cue.config import get_settings
-from cue.llm import Target, _cost
+from cue.llm import _cost
 
 
 def _pct(values: list[float], q: float) -> float:
@@ -24,13 +24,20 @@ def summarise() -> dict:
     tools, models = defaultdict(list), defaultdict(list)
     for row in rows:
         if row.get("kind") == "model":
-            # Price from the current prices.json, so a corrected price applies to past calls too.
-            provider, _, model = row["target"].partition(":")
-            row["cost_usd"] = _cost(Target(provider, model), row.get("prompt_tokens"), row.get("completion_tokens"))
+            # Re-price from the current prices.json, so a corrected price applies to past calls too.
+            provider = row.get("provider")
+            reported = row.get("reported_model")
+            if not reported and ":" in str(row.get("target", "")):
+                p, _, m = str(row["target"]).partition(":")
+                provider, reported = provider or p, m
+            row["cost_usd"] = _cost(provider, reported, row.get("prompt_tokens"), row.get("completion_tokens"))
         if row.get("kind") == "tool" and row.get("outcome") == "ok":
             tools[row["tool"]].append(row)
         elif row.get("kind") == "model":
-            models[(row["task"], row["target"])].append(row)
+            label = row.get("reported_model") or row.get("target")
+            if row.get("provider") and row.get("reported_model"):
+                label = f"{row['provider']}:{row['reported_model']} via {row.get('config_id', 'portkey')}"
+            models[(row["task"], label)].append(row)
     with_model = {r["trace_id"] for r in rows if r.get("kind") == "model"}
     cost_by_trace: dict[str, float] = defaultdict(float)
     for row in rows:

@@ -1,0 +1,40 @@
+{
+  "trace_id": "R03",
+  "outcomes": [
+    {
+      "event_id": "R03-event-1",
+      "action": "request_review",
+      "recipient_id": "site-manager",
+      "scope": "startup_owner",
+      "expected_reason": "No owner can be inferred from OFCI."
+    },
+    {
+      "event_id": "R03-event-2",
+      "action": "record_correction",
+      "recipient_id": null,
+      "scope": "startup_owner",
+      "expected_reason": "Create attributed manual evidence and link the cited executed clause."
+    },
+    {
+      "event_id": "R03-event-3",
+      "action": "ask",
+      "recipient_id": "installer-contact",
+      "scope": "technician_booking",
+      "expected_reason": "Known current responsibility supports asking the installer."
+    },
+    {
+      "event_id": "R03-event-4",
+      "action": "ask",
+      "recipient_id": "installer-contact",
+      "scope": "technician_booking",
+      "expected_reason": "An intention leaves unit, confirmed time and booking proof missing. Apply contact limits before sending."
+    },
+    {
+      "event_id": "R03-event-5",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "technician_booking",
+      "expected_reason": "Matching evidence satisfies only the booking checkpoint."
+    }
+  ]
+}

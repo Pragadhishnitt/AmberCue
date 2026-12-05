@@ -32,6 +32,8 @@ from app.models import (
 )
 from app.schemas.actions import AcceptedOut, ClockInput, ReplyInput
 from app.schemas.runs import MessageAcceptedOut
+from app.services.assessment import sync_project_assessment
+from app.services.cue_client import McpClientError
 from app.services.event_writer import append_event
 from app.services.run_worker import execute_chat_run
 from app.services.sample_loader import populate_alpha_records
@@ -62,7 +64,7 @@ def simulate_reply(
     auth: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> MessageAcceptedOut | JSONResponse:
-    _require_sample_project(db, project_id, auth.user.workspace_id)
+    project = _require_sample_project(db, project_id, auth.user.workspace_id)
     workspace_id = auth.user.workspace_id
     req_hash = canonical_hash(
         {
@@ -88,17 +90,28 @@ def simulate_reply(
         raise ApiException(status_code=404, code="not_found", message="Supplier not found.")
 
     now = datetime.now(timezone.utc)
+    msg_time = project.as_of
     msg_id = f"msg-{uuid.uuid4().hex[:16]}"
+    src_id = f"src-{uuid.uuid4().hex[:12]}"
     run_id = f"run-{uuid.uuid4().hex[:16]}"
 
+    evidence_src = EvidenceSource(
+        project_id=project_id,
+        id=src_id,
+        locator={
+            "kind": "message",
+            "message_id": msg_id,
+            "excerpt": payload.text,
+        },
+    )
     reply_msg = Message(
         project_id=project_id,
         id=msg_id,
         role="supplier",
         text=payload.text,
-        created_at=now,
+        created_at=msg_time,
         run_id=run_id,
-        source_ids=[],
+        source_ids=[src_id],
         client_message_id=payload.client_message_id,
     )
     run = Run(
@@ -112,8 +125,10 @@ def simulate_reply(
         result_ids=[],
         error=None,
     )
+    db.add(evidence_src)
     db.add(reply_msg)
     db.add(run)
+    project.evidence_revision += 1
 
     if payload.follow_up_id:
         fu = db.get(FollowUp, (project_id, payload.follow_up_id))
@@ -137,9 +152,9 @@ def simulate_reply(
                 "project_id": project_id,
                 "role": "supplier",
                 "text": payload.text,
-                "created_at": now.isoformat(),
+                "created_at": msg_time.isoformat(),
                 "run_id": run_id,
-                "source_ids": [],
+                "source_ids": [src_id],
             }
         },
     )
@@ -185,7 +200,14 @@ def simulate_reply(
             return JSONResponse(status_code=replay.status_code, content=replay.response_body)
         raise ApiException(status_code=409, code="idempotency_conflict", message="Conflicting message ID.") from exc
 
-    background_tasks.add_task(execute_chat_run, project_id, run_id, payload.text)
+    background_tasks.add_task(
+        execute_chat_run,
+        project_id,
+        run_id,
+        payload.text,
+        source_id=src_id,
+        follow_up_id=payload.follow_up_id,
+    )
     return out
 
 
@@ -273,6 +295,11 @@ def advance_clock(
         response_body=out.model_dump(mode="json"),
     )
     db.commit()
+    try:
+        sync_project_assessment(db, project, run_id=run_id, emit_events=True)
+        db.commit()
+    except McpClientError:
+        db.rollback()
     return out
 
 
@@ -369,4 +396,9 @@ def reset_sample(
         response_body=out.model_dump(mode="json"),
     )
     db.commit()
+    try:
+        sync_project_assessment(db, project, run_id=run_id, emit_events=False)
+        db.commit()
+    except McpClientError:
+        db.rollback()
     return out

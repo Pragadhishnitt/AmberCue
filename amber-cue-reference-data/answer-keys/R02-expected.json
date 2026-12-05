@@ -1,0 +1,40 @@
+{
+  "trace_id": "R02",
+  "outcomes": [
+    {
+      "event_id": "R02-event-1",
+      "action": "ask",
+      "recipient_id": "site-manager",
+      "scope": "receiving_crew",
+      "expected_reason": "Question belongs to the site team."
+    },
+    {
+      "event_id": "R02-event-2",
+      "action": "ask",
+      "recipient_id": "site-manager",
+      "scope": "receiving_crew",
+      "expected_reason": "Ask for the actual date and time rather than assuming availability."
+    },
+    {
+      "event_id": "R02-event-3",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "receiving_crew",
+      "expected_reason": "Matching roster confirms this receiving checkpoint."
+    },
+    {
+      "event_id": "R02-event-4",
+      "action": "ask",
+      "recipient_id": "site-manager",
+      "scope": "receiving_crew",
+      "expected_reason": "New evidence reopens the checkpoint."
+    },
+    {
+      "event_id": "R02-event-5",
+      "action": "wait",
+      "recipient_id": null,
+      "scope": "receiving_crew",
+      "expected_reason": "Respect the contact interval and avoid another immediate chase."
+    }
+  ]
+}

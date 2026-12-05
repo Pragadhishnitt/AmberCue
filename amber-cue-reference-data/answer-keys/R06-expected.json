@@ -1,0 +1,40 @@
+{
+  "trace_id": "R06",
+  "outcomes": [
+    {
+      "event_id": "R06-event-1",
+      "action": "send_once",
+      "recipient_id": "vendor-contact",
+      "scope": "arrival",
+      "expected_reason": "One durable transaction records the effect."
+    },
+    {
+      "event_id": "R06-event-2",
+      "action": "resume",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Retain the committed outcome."
+    },
+    {
+      "event_id": "R06-event-3",
+      "action": "no_duplicate",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Return the existing outcome; total send count stays one."
+    },
+    {
+      "event_id": "R06-event-4",
+      "action": "alert_internal",
+      "recipient_id": "site-manager",
+      "scope": "crane_booking",
+      "expected_reason": "Process the first SUP-9 event and retain the milestone distinction."
+    },
+    {
+      "event_id": "R06-event-5",
+      "action": "no_duplicate",
+      "recipient_id": null,
+      "scope": "arrival",
+      "expected_reason": "Return original accepted IDs; no second new reply or duplicate action."
+    }
+  ]
+}

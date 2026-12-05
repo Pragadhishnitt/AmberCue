@@ -1,4 +1,22 @@
 services:
+  cue:
+    build:
+      context: ./cue
+      dockerfile: Dockerfile
+    container_name: amber-cue-specialists
+    env_file:
+      - .env
+    environment:
+      CUE_HOST: 0.0.0.0
+      CUE_PORT: 8001
+      CUE_STORE: postgres
+      CUE_ALLOWED_HOSTS: cue:8001,localhost:8001,127.0.0.1:8001,backend:8000,localhost:8000
+    ports:
+      - "8001:8001"
+    volumes:
+      - amber_cue_logs:/app/.cue
+    restart: unless-stopped
+
   backend:
     build:
       context: .
@@ -6,10 +24,15 @@ services:
     container_name: amber-cue-backend
     env_file:
       - .env
+    environment:
+      CUE_MCP_URL: http://cue:8001/mcp
     ports:
       - "8000:8000"
     volumes:
       - amber_cue_storage:/app/backend/storage
+    depends_on:
+      cue:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -49,4 +72,5 @@ services:
 
 volumes:
   amber_cue_storage:
+  amber_cue_logs:
   amber_cue_pgdata:

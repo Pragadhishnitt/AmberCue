@@ -1,0 +1,27 @@
+{
+  "version": "1.0",
+  "synthetic": true,
+  "case_count": 120,
+  "category_counts": {
+    "Delivery milestones": 10,
+    "Dates and calendars": 10,
+    "OFCI responsibility": 10,
+    "Technician booking": 10,
+    "Site readiness": 10,
+    "Risk ranking": 10,
+    "Import quality": 10,
+    "Evidence conflicts": 10,
+    "Automation policy": 10,
+    "Recovery and isolation": 10,
+    "Package-specific readiness": 10,
+    "Decision boundary cases": 10
+  },
+  "split_counts": {
+    "development": 71,
+    "validation": 25,
+    "reserved_evaluation": 24
+  },
+  "family_count": 117,
+  "format": "Independent offline scenario envelopes, distinct from the HTTP API payloads",
+  "input_policy": "Only one case's input may be supplied to the model. Never supply answer keys, future replay stages or another project's records."
+}

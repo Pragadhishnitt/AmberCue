@@ -159,3 +159,26 @@ def test_draft_project_contributes_no_facts(amber):
     a = amber("alpha")
     a.edit(lambda s: s["project"].update(status="draft"))
     assert a.call("rank_risks", as_of="2026-12-01T09:00:00+05:30")["findings"] == []
+
+
+def test_port_arrival_is_not_treated_as_site_arrival(amber):
+    a = amber("alpha")
+    a.edit(lambda s: s["equipment"][0]["claims"].append({
+        "id": "cl-port", "project_id": "alpha", "equipment_id": "CH-01",
+        "subject": "Arrival at Port Chennai", "value": "2026-12-03", "qualifier": "targeted",
+        "condition": None, "source_ids": ["mail-friday"], "confidence": 0.9, "review_reason": None,
+    }))
+    fc = a.call("forecast_delivery", equipment_id="CH-01", as_of="2026-12-01T09:00:00+05:30")
+    assert fc["status"] == "insufficient_evidence"
+
+
+def test_conflicting_responsibility_assignments_trigger_review(amber):
+    a = amber("alpha")
+    a.edit(lambda s: s["equipment"][0]["claims"].append({
+        "id": "cl-tech-conflict", "project_id": "alpha", "equipment_id": "CH-01",
+        "subject": "Responsible for startup technician", "value": "West MEP", "qualifier": "confirmed",
+        "condition": None, "source_ids": ["ofci"], "confidence": 1.0, "review_reason": None,
+    }))
+    result = plan(a, "ch-01-startup-test-startup-technician")
+    assert result["action"] == "request_review"
+    assert "Conflicting responsibility" in result["review_reason"]

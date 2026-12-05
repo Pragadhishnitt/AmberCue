@@ -8,6 +8,7 @@ or whether a blocker is cleared.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
@@ -16,6 +17,8 @@ from cue.config import Settings
 from cue.facts import Activity, Booking, ClaimView, Delivery, EquipmentFacts, Responsibility, build_facts, slug, stems
 from cue.store import Snapshot
 from cue.timeutil import fmt, fmt_day, fmt_when, iso
+
+CANCEL_BOOKING_RE = re.compile(r"\b(cancell?\w*|revoked|voided|withdrawn|unbooked)\b", re.I)
 
 # How much a qualifier supports a statement. These are stated heuristics, not
 # calibrated probabilities.
@@ -115,16 +118,17 @@ class ForecastState:
 
 def forecast_equipment(ef: EquipmentFacts, snap: Snapshot, as_of: datetime) -> ForecastState:
     state = _forecast_from_usable(ef, snap, as_of)
-    held = [d for d in ef.deliveries if d.view.review_reason]
-    if held and (state.basis is None or held[-1].view.sort_key > state.basis.view.sort_key):
+    held = [d.view for d in ef.deliveries if d.view.review_reason] + list(ef.held_views)
+    held.sort(key=lambda v: v.sort_key)
+    if held and (state.basis is None or held[-1].sort_key > state.basis.view.sort_key):
         # A newer statement exists but is held for review. It is not used for the
         # dates; it is cited and the forecast says a person has to look.
         latest = held[-1]
         state.review_reason = state.review_reason or (
-            f"A newer statement about {ef.id} was not used because it needs review: {latest.view.review_reason}"
+            f"A newer statement about {ef.id} was not used because it needs review: {latest.review_reason}"
         )
-        if latest.view not in state.views:
-            state.views.append(latest.view)
+        if latest not in state.views:
+            state.views.append(latest)
     return state
 
 
@@ -133,7 +137,7 @@ def _forecast_from_usable(ef: EquipmentFacts, snap: Snapshot, as_of: datetime) -
     mine = [d for d in ef.deliveries if not d.view.review_reason]
     state = ForecastState(equipment_id=ef.id, status="insufficient_evidence")
 
-    receipts = [d for d in mine if d.milestone == "receipt" and d.qualifier in FIRM + ("reported",)]
+    receipts = [d for d in mine if d.milestone == "receipt" and d.qualifier in FIRM + ("reported",) and not d.condition]
     if receipts:
         receipt = receipts[-1]
         state.status, state.basis, state.views = "delivered", receipt, [receipt.view]
@@ -143,6 +147,14 @@ def _forecast_from_usable(ef: EquipmentFacts, snap: Snapshot, as_of: datetime) -
         state.confidence = _round(receipt.view.confidence * QUALIFIER_WEIGHT.get(receipt.qualifier, 0.85))
         return state
 
+    partial_receipts = [d for d in mine if d.milestone == "receipt" and d.condition]
+    if partial_receipts:
+        latest_partial = partial_receipts[-1]
+        state.views.append(latest_partial.view)
+        state.assumptions.append(quote(latest_partial.view, snap))
+        state.missing.append(f"Complete delivery confirmation resolving: {latest_partial.condition}")
+        state.confidence = _round(latest_partial.view.confidence * 0.75)
+
     arrival = next((d for d in reversed(mine) if d.milestone == "arrival"), None)
     dispatch = next((d for d in reversed(mine) if d.milestone == "dispatch"), None)
     vague = next((d for d in reversed(mine) if d.milestone == "unspecified"), None)
@@ -151,6 +163,8 @@ def _forecast_from_usable(ef: EquipmentFacts, snap: Snapshot, as_of: datetime) -
     if vague is not None and any(d.view.sort_key > vague.view.sort_key for d in specific):
         vague = None
 
+    if state.missing and not arrival and not dispatch and not vague:
+        return state
     if dispatch is not None:
         state.views.append(dispatch.view)
         if dispatch.when.resolved:
@@ -208,6 +222,8 @@ def _forecast_from_usable(ef: EquipmentFacts, snap: Snapshot, as_of: datetime) -
         state.confidence = _round(confidence)
         return state
 
+    if state.missing and not arrival and not dispatch and not vague:
+        return state
     if dispatch is not None:
         state.basis = dispatch
         state.missing = ["Transit time from factory dispatch to site, or a site arrival date"]
@@ -435,6 +451,11 @@ def _obligation_finding(ef, responsibility: Responsibility, snap, as_of) -> Find
         finding.missing = [f"{role.capitalize()} booking that names {ef.id}{target}"]
         finding.need = f"the {role} booking that names {ef.id}{target}; the booking received does not match this unit"
         finding.reason = f"A booking was received, but it cannot clear {ef.id}: {finding.review_reason}"
+    elif CANCEL_BOOKING_RE.search(latest.text) and latest.qualifier not in FIRM:
+        finding.state = "unbooked"
+        finding.missing = [f"Replacement {role} booking for {ef.id}{target}"]
+        finding.need = f"A replacement confirmed {role} booking for {ef.id}{target}"
+        finding.reason = f"The earlier {role} booking for {ef.id} was cancelled or revoked, leaving no active booking."
     elif latest.qualifier not in FIRM:
         finding.state = "unconfirmed"
         finding.missing = [f"Confirmation of the {role} booking for {ef.id}{target}"]
@@ -468,6 +489,27 @@ def _obligation_finding(ef, responsibility: Responsibility, snap, as_of) -> Find
     return finding
 
 
+def _group_responsibilities(responsibilities: list[Responsibility]) -> list[tuple[list[Responsibility], list[str]]]:
+    """Group responsibilities by role/activity (matching overlapping role stems) and detect conflicts."""
+    groups: list[list[Responsibility]] = []
+    for resp in responsibilities:
+        r_stems = stems(resp.role)
+        act_name = resp.activity.name.lower() if resp.activity else ""
+        matched = next(
+            (
+                g for g in groups
+                if (g[0].activity.name.lower() if g[0].activity else "") == act_name
+                and (r_stems & stems(g[0].role) or resp.role.strip().lower() == g[0].role.strip().lower())
+            ),
+            None,
+        )
+        if matched is not None:
+            matched.append(resp)
+        else:
+            groups.append([resp])
+    return [(g, _unique(r.party for r in g)) for g in groups]
+
+
 def analyse(snap: Snapshot, as_of: datetime, settings: Settings) -> tuple[list[FindingState], dict[str, ForecastState]]:
     """All findings (open and settled) plus one forecast per unit. Open findings carry a rank."""
     facts = build_facts(snap, as_of, apply_as_of=settings.as_of_filter)
@@ -478,8 +520,17 @@ def analyse(snap: Snapshot, as_of: datetime, settings: Settings) -> tuple[list[F
         binding = next((a for a in ef.activities if a.start >= as_of), None)
         for activity in ef.activities:
             findings.append(_arrival_finding(ef, activity, activity is binding, fc, snap, as_of, settings))
-        for responsibility in ef.responsibilities:
-            findings.append(_obligation_finding(ef, responsibility, snap, as_of))
+        for group, parties in _group_responsibilities(ef.responsibilities):
+            finding = _obligation_finding(ef, group[-1], snap, as_of)
+            if len(parties) > 1 and finding.open:
+                finding.state = "conflict"
+                finding.views = [r.view for r in group] + [v for v in finding.views if v not in [r.view for r in group]]
+                finding.review_reason = (
+                    f"Conflicting responsibility assignments for {group[-1].role} ({' vs '.join(parties)}); "
+                    "a person must confirm which governs."
+                )
+                finding.reason = finding.review_reason
+            findings.append(finding)
 
     far = datetime.max.replace(tzinfo=as_of.tzinfo)
     ranked = sorted((f for f in findings if f.open), key=lambda f: (f.tier, f.deadline or far, f.id))

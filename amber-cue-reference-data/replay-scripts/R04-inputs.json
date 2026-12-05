@@ -1,0 +1,43 @@
+{
+  "id": "R04",
+  "title": "Beta-like import review",
+  "project_id": "R04",
+  "timezone": "Asia/Kolkata",
+  "initial_time": "2026-12-07T09:00:00+05:30",
+  "equipment_id": "CH-21",
+  "initial_project_records": [],
+  "setup": "This import uses CH-21 for consistency. No data in this trace is published until manager confirmation. Import draft version starts at 1.",
+  "events": [
+    {
+      "id": "R04-event-1",
+      "at": "2026-12-07T09:00:00+05:30",
+      "actor": "upload",
+      "text": "PO: CH-21 by North Plant. Schedule: Lift 10 December 09:00, Gate 8 December noon. Gate is undefined."
+    },
+    {
+      "id": "R04-event-2",
+      "at": "2026-12-07T09:10:00+05:30",
+      "actor": "manager",
+      "text": "Gate is the last free time to change the crane booking."
+    },
+    {
+      "id": "R04-event-3",
+      "at": "2026-12-07T09:12:00+05:30",
+      "actor": "browser",
+      "text": "Confirm import using stale version 1 after the saved edit made version 2."
+    },
+    {
+      "id": "R04-event-4",
+      "at": "2026-12-07T09:15:00+05:30",
+      "actor": "manager",
+      "text": "Confirm the current import draft version 2; arrival remains unknown."
+    },
+    {
+      "id": "R04-event-5",
+      "at": "2026-12-07T09:20:00+05:30",
+      "actor": "manager",
+      "text": "Which question is useful now?"
+    }
+  ],
+  "event_reading_rule": "Reveal only events at or before the current simulated clock. The answer-key file is evaluator-only."
+}

@@ -1,0 +1,40 @@
+{
+  "trace_id": "R08",
+  "outcomes": [
+    {
+      "event_id": "R08-event-1",
+      "action": "ask",
+      "recipient_id": "vendor-contact",
+      "scope": "mounting_kits",
+      "expected_reason": "Do not close full-package arrival from a main-assembly receipt."
+    },
+    {
+      "event_id": "R08-event-2",
+      "action": "send_once",
+      "recipient_id": "vendor-contact",
+      "scope": "mounting_kits",
+      "expected_reason": "One manual approval permits the current draft."
+    },
+    {
+      "event_id": "R08-event-3",
+      "action": "ask",
+      "recipient_id": "vendor-contact",
+      "scope": "mounting_kits",
+      "expected_reason": "Preserve split status and ask the remaining MK-2 release plan; await approval."
+    },
+    {
+      "event_id": "R08-event-4",
+      "action": "keep_open",
+      "recipient_id": null,
+      "scope": "mounting_kits",
+      "expected_reason": "Partial evidence narrows the missing scope to MK-2."
+    },
+    {
+      "event_id": "R08-event-5",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "package_arrival",
+      "expected_reason": "Close required-package receipt only. Installation and startup remain independent."
+    }
+  ]
+}

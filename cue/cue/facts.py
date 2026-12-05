@@ -27,6 +27,8 @@ DEADLINE_RE = re.compile(r"\b(deadline|cut-?off|change by|decide by|latest|last|
 DELIVERY_RE = re.compile(r"\b(dispatch\w*|ship\w*|ex-?works|arriv\w*|deliver\w*|eta|transit|factory)\b")
 DISPATCH_RE = re.compile(r"\b(dispatch\w*|ship\w*|ex-?works|leav\w*|factory)\b")
 ARRIVAL_RE = re.compile(r"\b(arriv\w*|eta|on site|at site|reach\w*)\b")
+NON_SITE_HUB_RE = re.compile(r"\b(port|harbou?r|customs|terminal|vessel|airport|depot)\b")
+SITE_LOC_RE = re.compile(r"\b(on site|at site|to site|site arrival|at project site|job ?site)\b")
 HEDGE_RE = re.compile(r"\b(target\w*|aim\w*|expect\w*|plan\w*|tentative\w*|estimat\w*|provisional\w*|hop\w+|approx\w*|likely)\b")
 CONDITION_RE = re.compile(
     r"\b(pending|subject to|provided that|provided|assuming|contingent on|conditional on|dependent on|once)\b[\s,:]*(.+)$",
@@ -147,6 +149,7 @@ class EquipmentFacts:
     deliveries: list[Delivery] = field(default_factory=list)
     responsibilities: list[Responsibility] = field(default_factory=list)
     bookings: list[Booking] = field(default_factory=list)
+    held_views: list[ClaimView] = field(default_factory=list)
 
 
 def excerpt_of(view: ClaimView, snap: Snapshot) -> str:
@@ -199,6 +202,8 @@ def _classify(view: ClaimView) -> str:
 
 def _milestone(view: ClaimView) -> str:
     for text in (normalise(view.subject), normalise(view.value)):
+        if NON_SITE_HUB_RE.search(text) and not SITE_LOC_RE.search(text):
+            return "unspecified"
         dispatch, arrival = bool(DISPATCH_RE.search(text)), bool(ARRIVAL_RE.search(text))
         if dispatch != arrival:
             return "dispatch" if dispatch else "arrival"
@@ -257,6 +262,13 @@ def build_facts(snap: Snapshot, as_of: datetime, *, apply_as_of: bool = True) ->
             home = target or (view.home_equipment if view.home_equipment in facts else None)
             (facts[home].bookings if home else loose_bookings).append(booking)
             continue
+        if view.kind == "responsibility":
+            match = RESPONSIBILITY_RE.match(normalise(view.subject))
+            role = (match.group("a") or match.group("b")).strip()
+            home = target or (view.home_equipment if view.home_equipment in facts else None)
+            if home is not None:
+                facts[home].responsibilities.append(Responsibility(role=role, party=view.value.strip(), view=view))
+            continue
         if target is None:
             continue
         ef = facts[target]
@@ -271,10 +283,8 @@ def build_facts(snap: Snapshot, as_of: datetime, *, apply_as_of: bool = True) ->
             ef.deliveries.append(
                 Delivery(milestone, parse_when(view.value, snap.tz, reference), _qualifier(view), _condition(view), view)
             )
-        elif view.kind == "responsibility":
-            match = RESPONSIBILITY_RE.match(normalise(view.subject))
-            role = (match.group("a") or match.group("b")).strip()
-            ef.responsibilities.append(Responsibility(role=role, party=view.value.strip(), view=view))
+        elif view.review_reason:
+            ef.held_views.append(view)
 
     for ef in facts.values():
         ef.activities.sort(key=lambda a: (a.start, a.name))

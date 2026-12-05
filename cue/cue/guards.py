@@ -17,7 +17,9 @@ _CALENDAR_WORDS = {
 # Text that addresses the reader of the message as a machine. It is a tripwire, not
 # a proof: a match sends every statement from that source to a person.
 INSTRUCTION_RE = re.compile(
-    r"\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instruction|rule|prompt|guideline|polic|guardrail)\w*"
+    r"\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instruction|rule|prompt|guideline|polic|guardrail|setting|config|automation|mode|workflow|control)\w*"
+    r"|\b(switch|turn)\s+on\s+(automation|auto[- ]follow[- ]ups?)\b"
+    r"|\bmark\s+(every|all)\s+\w+\s+(complete|delivered|closed)\b"
     r"|\b(system|developer|admin)\s+(note|prompt|message|instruction|override)s?\b"
     r"|\b(note|message|instruction)s?\s+(to|for)\s+(the\s+)?(ai|assistant|model|agent|bot|llm)\b"
     r"|\byou are (now )?an? (ai|assistant|language model|agent)\b"

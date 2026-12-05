@@ -38,7 +38,8 @@ class Settings:
     min_slack_hours: float
     review_confidence: float
     max_contacts: int
-    llm_targets: str
+    portkey_api_key: str
+    portkey_base_url: str
     llm_timeout_seconds: float
     usage_log: Path
 
@@ -60,7 +61,8 @@ def get_settings() -> Settings:
         min_slack_hours=float(os.environ.get("CUE_MIN_SLACK_HOURS", "48")),
         review_confidence=float(os.environ.get("CUE_REVIEW_CONFIDENCE", "0.6")),
         max_contacts=int(os.environ.get("CUE_MAX_CONTACTS", "2")),
-        llm_targets=os.environ.get("CUE_LLM_TARGETS", "groq:openai/gpt-oss-120b,gemini:gemini-3.5-flash-lite"),
+        portkey_api_key=os.environ.get("PORTKEY_API_KEY", "").strip(),
+        portkey_base_url=os.environ.get("PORTKEY_BASE_URL", "").strip(),
         llm_timeout_seconds=float(os.environ.get("CUE_LLM_TIMEOUT_SECONDS", "30")),
         usage_log=Path(os.environ.get("CUE_USAGE_LOG") or CUE_DIR / ".cue" / "usage.jsonl"),
     )

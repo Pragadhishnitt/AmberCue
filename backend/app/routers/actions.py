@@ -18,6 +18,7 @@ from app.idempotency import (
 from app.models import EvidenceSource, FollowUp, Recommendation, Review, Run
 from app.schemas.actions import AcceptedOut, Resolution, VersionCheck
 from app.schemas.issues import FollowUpOut
+from app.services.assessment import dispatch_if_eligible
 from app.services.event_writer import append_event
 from app.services.project_mapper import compute_project_settings, get_workspace_auto_follow_up
 
@@ -126,10 +127,9 @@ def resolve_review(
                 follow_up.status = "queued"
                 follow_up.approval_reason = None
                 follow_up.version += 1
-                if payload.decision == "edit_and_approve":
-                    rec = db.get(Recommendation, (project_id, follow_up.recommendation_id))
-                    if rec is not None:
-                        rec.draft = payload.draft
+                rec = db.get(Recommendation, (project_id, follow_up.recommendation_id))
+                if payload.decision == "edit_and_approve" and rec is not None:
+                    rec.draft = payload.draft
                 append_event(
                     db,
                     project_id=project_id,
@@ -138,6 +138,15 @@ def resolve_review(
                     resource_type="follow_up",
                     resource_id=follow_up.id,
                     summary="Follow-up approved and queued.",
+                )
+                dispatch_if_eligible(
+                    db,
+                    project,
+                    follow_up,
+                    rec_row=rec,
+                    run_id=run_id,
+                    explicitly_approved=True,
+                    emit_events=True,
                 )
             elif payload.decision == "decline":
                 follow_up.status = "declined"
@@ -353,6 +362,8 @@ def resume_follow_up(
         resource_id=fu.id,
         summary="Follow-up resumed.",
     )
+    if fu.status == "queued":
+        dispatch_if_eligible(db, project, fu, emit_events=True)
 
     out = _to_follow_up_out(fu)
     save_idempotent_response(

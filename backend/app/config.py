@@ -23,6 +23,15 @@ class Settings(BaseSettings):
 
     # External Cue MCP Server
     cue_mcp_url: str = "http://localhost:8001/mcp"
+    cue_service_token: str = ""
+
+    # Portkey AI Gateway
+    portkey_api_key: str = ""
+    portkey_base_url: str = ""
+    portkey_agents_config_id: str = ""
+    portkey_documents_config_id: str = ""
+    portkey_ingestion_config_id: str = ""
+    portkey_ingestion_request_model: str = "gpt-4o-mini"
 
     # Security / Cookie settings
     allowed_origins: list[str] = ["http://localhost:5173"]

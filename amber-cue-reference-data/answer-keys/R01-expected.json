@@ -1,0 +1,61 @@
+{
+  "trace_id": "R01",
+  "outcomes": [
+    {
+      "event_id": "R01-event-1",
+      "action": "ask",
+      "recipient_id": "vendor-contact",
+      "scope": "arrival",
+      "expected_reason": "Distinguish dispatch from site arrival before the 8 December cutoff."
+    },
+    {
+      "event_id": "R01-event-2",
+      "action": "send_once",
+      "recipient_id": "vendor-contact",
+      "scope": "arrival",
+      "expected_reason": "One explicit approval authorises exactly this draft."
+    },
+    {
+      "event_id": "R01-event-3",
+      "action": "alert_internal",
+      "recipient_id": "site-manager",
+      "scope": "crane_booking",
+      "expected_reason": "The target misses the 10 December lift; alert before the change cutoff."
+    },
+    {
+      "event_id": "R01-event-4",
+      "action": "persist_plan",
+      "recipient_id": null,
+      "scope": "schedule",
+      "expected_reason": "Only the authorised manager update changes the project plan."
+    },
+    {
+      "event_id": "R01-event-5",
+      "action": "ask",
+      "recipient_id": "vendor-contact",
+      "scope": "technician_booking",
+      "expected_reason": "Delivery closes; startup booking still needs evidence and manual approval."
+    },
+    {
+      "event_id": "R01-event-6",
+      "action": "send_once",
+      "recipient_id": "vendor-contact",
+      "scope": "technician_booking",
+      "expected_reason": "Current facts and setting can authorise an eligible ask."
+    },
+    {
+      "event_id": "R01-event-7",
+      "action": "request_review",
+      "recipient_id": "site-manager",
+      "scope": "technician_booking",
+      "expected_reason": "Wrong unit keeps CH-21 unresolved, even with automation on."
+    },
+    {
+      "event_id": "R01-event-8",
+      "action": "close",
+      "recipient_id": null,
+      "scope": "technician_booking",
+      "expected_reason": "Close only the matching technician blocker; installation and power evidence remain separate."
+    }
+  ]
+}

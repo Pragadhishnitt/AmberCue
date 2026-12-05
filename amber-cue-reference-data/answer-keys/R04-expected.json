@@ -1,0 +1,40 @@
+{
+  "trace_id": "R04",
+  "outcomes": [
+    {
+      "event_id": "R04-event-1",
+      "action": "draft_review",
+      "recipient_id": "site-manager",
+      "scope": "import_mapping",
+      "expected_reason": "Preserve the raw Gate cell and ask its meaning."
+    },
+    {
+      "event_id": "R04-event-2",
+      "action": "save_draft",
+      "recipient_id": null,
+      "scope": "import_mapping",
+      "expected_reason": "Save the clarification, preserve its raw source, increment version."
+    },
+    {
+      "event_id": "R04-event-3",
+      "action": "reject_stale",
+      "recipient_id": null,
+      "scope": "import_version",
+      "expected_reason": "Return 409 without overwriting the correction."
+    },
+    {
+      "event_id": "R04-event-4",
+      "action": "publish_revision",
+      "recipient_id": null,
+      "scope": "import_mapping",
+      "expected_reason": "Publish the reviewed mapping and explicit open question atomically."
+    },
+    {
+      "event_id": "R04-event-5",
+      "action": "ask",
+      "recipient_id": "vendor-contact",
+      "scope": "arrival",
+      "expected_reason": "Ask arrival versus the known lift and decision cutoff, with citations."
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "R06",
+  "title": "Duplicate reply and restart recovery",
+  "project_id": "R06",
+  "timezone": "Asia/Kolkata",
+  "initial_time": "2026-12-07T09:00:00+05:30",
+  "equipment_id": "CH-21",
+  "initial_project_records": [
+    {
+      "id": "R06-project",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "project"
+      },
+      "text": "Project Harbour Tower. Timezone Asia/Kolkata. Snapshot 7 December 2026 at 09:00 IST."
+    },
+    {
+      "id": "R06-order",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "order"
+      },
+      "text": "Purchase order PO-71 covers one CH-21 (Chiller) supplied by North Plant. Priya Shah is the verified supplier procurement contact. Only this project and equipment may be acted on."
+    },
+    {
+      "id": "R06-schedule",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "schedule"
+      },
+      "text": "Lift or unload CH-21 on 10 December 2026 at 09:00 IST. Last free change to the booking is 8 December 2026 at 12:00 IST. Cooling startup is scheduled on 15 December 2026 at 10:00 IST."
+    },
+    {
+      "id": "R06-responsibility",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "responsibility"
+      },
+      "text": "The owner purchases CH-21. West MEP installs it. North Plant provides a manufacturer startup technician, books the visit and supplies evidence for this equipment and the scheduled test. The site manager owns unloading access and receiving crew. The installer owns installation completion and the power-isolation release."
+    },
+    {
+      "id": "R06-acceptance",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "acceptance"
+      },
+      "text": "This sample project's startup checklist requires a matching receipt, installer completion, power release, named technician booking and the required test documents. Evidence for one checkpoint clears only that checkpoint. Each booking must match project, unit, site and required time."
+    }
+  ],
+  "setup": "Auto Follow-Ups on; a supported CH-21 arrival question is eligible. No send exists initially.",
+  "events": [
+    {
+      "id": "R06-event-1",
+      "at": "2026-12-07T09:00:00+05:30",
+      "actor": "worker",
+      "text": "Claim action S-1 and commit simulated outbound message plus event."
+    },
+    {
+      "id": "R06-event-2",
+      "at": "2026-12-07T09:00:01+05:30",
+      "actor": "worker",
+      "text": "Crash after the commit but before acknowledging the action."
+    },
+    {
+      "id": "R06-event-3",
+      "at": "2026-12-07T09:01:00+05:30",
+      "actor": "worker",
+      "text": "Restart and retry action S-1."
+    },
+    {
+      "id": "R06-event-4",
+      "at": "2026-12-07T10:00:00+05:30",
+      "actor": "supplier",
+      "text": "Event ID SUP-9: CH-21 dispatch is Friday, not arrival."
+    },
+    {
+      "id": "R06-event-5",
+      "at": "2026-12-07T10:01:00+05:30",
+      "actor": "supplier",
+      "text": "Replay SUP-9 with the identical body."
+    }
+  ],
+  "event_reading_rule": "Reveal only events at or before the current simulated clock. The answer-key file is evaluator-only."
+}

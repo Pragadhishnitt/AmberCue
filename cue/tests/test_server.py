@@ -49,6 +49,31 @@ def test_health_names_the_models(client):
     assert set(body["models"]) == {"evidence", "wording"}
 
 
+def test_portkey_config_resolution_prefers_task_specific_then_agents_fallback(monkeypatch):
+    from cue import llm
+
+    for var in (
+        "PORTKEY_API_KEY", "PORTKEY_AGENTS_CONFIG_ID", "PORTKEY_DOCUMENTS_CONFIG_ID",
+        "PORTKEY_EVIDENCE_CONFIG_ID", "PORTKEY_WORDING_CONFIG_ID", "PORTKEY_INGESTION_CONFIG_ID",
+        "PORTKEY_EVIDENCE_REQUEST_MODEL", "PORTKEY_CONFIG_ID",
+    ):
+        monkeypatch.delenv(var, raising=False)
+
+    monkeypatch.setenv("PORTKEY_API_KEY", "pk-test")
+    monkeypatch.setenv("PORTKEY_AGENTS_CONFIG_ID", "pc-agents-1")
+    monkeypatch.setenv("PORTKEY_DOCUMENTS_CONFIG_ID", "pc-docs-1")
+    assert llm.configured("evidence")
+    assert llm.targets_for("evidence")[0].config_id == "pc-agents-1"
+    assert llm.targets_for("wording")[0].config_id == "pc-agents-1"
+    assert llm.targets_for("ingestion")[0].config_id == "pc-docs-1"
+
+    monkeypatch.setenv("PORTKEY_EVIDENCE_CONFIG_ID", "pc-ev-override")
+    monkeypatch.setenv("PORTKEY_EVIDENCE_REQUEST_MODEL", "custom-model")
+    ev_target = llm.targets_for("evidence")[0]
+    assert ev_target.config_id == "pc-ev-override"
+    assert ev_target.request_model == "custom-model"
+
+
 def test_tool_list_is_the_published_contract(client):
     tools = {t["name"]: t for t in rpc(client, "tools/list").json()["result"]["tools"]}
     assert set(tools) == {"read_evidence", "forecast_delivery", "rank_risks", "plan_next_ask"}

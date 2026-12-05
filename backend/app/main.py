@@ -9,6 +9,7 @@ from app.routers import (
     demo,
     events,
     issues,
+    mcp_proxy,
     procurement,
     projects,
     runs,
@@ -39,6 +40,7 @@ app.include_router(events.router)
 app.include_router(runs.router)
 app.include_router(actions.router)
 app.include_router(demo.router)
+app.include_router(mcp_proxy.router)
 
 
 @app.get("/health")

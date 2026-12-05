@@ -1,0 +1,107 @@
+{
+  "id": "R01",
+  "title": "Delivery through wrong-unit booking to matching evidence",
+  "project_id": "R01",
+  "timezone": "Asia/Kolkata",
+  "initial_time": "2026-12-07T09:00:00+05:30",
+  "equipment_id": "CH-21",
+  "initial_project_records": [
+    {
+      "id": "R01-project",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "project"
+      },
+      "text": "Project Harbour Tower. Timezone Asia/Kolkata. Snapshot 7 December 2026 at 09:00 IST."
+    },
+    {
+      "id": "R01-order",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "order"
+      },
+      "text": "Purchase order PO-71 covers one CH-21 (Chiller) supplied by North Plant. Priya Shah is the verified supplier procurement contact. Only this project and equipment may be acted on."
+    },
+    {
+      "id": "R01-schedule",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "schedule"
+      },
+      "text": "Lift or unload CH-21 on 10 December 2026 at 09:00 IST. Last free change to the booking is 8 December 2026 at 12:00 IST. Cooling startup is scheduled on 15 December 2026 at 10:00 IST."
+    },
+    {
+      "id": "R01-responsibility",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "responsibility"
+      },
+      "text": "The owner purchases CH-21. West MEP installs it. North Plant provides a manufacturer startup technician, books the visit and supplies evidence for this equipment and the scheduled test. The site manager owns unloading access and receiving crew. The installer owns installation completion and the power-isolation release."
+    },
+    {
+      "id": "R01-acceptance",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "acceptance"
+      },
+      "text": "This sample project's startup checklist requires a matching receipt, installer completion, power release, named technician booking and the required test documents. Evidence for one checkpoint clears only that checkpoint. Each booking must match project, unit, site and required time."
+    }
+  ],
+  "setup": "Auto Follow-Ups off. Test unit CH-21. The owner buys, West MEP installs and North Plant supplies startup technician. Evaluate known facts at every stage.",
+  "events": [
+    {
+      "id": "R01-event-1",
+      "at": "2026-12-07T09:00:00+05:30",
+      "actor": "supplier",
+      "text": "CH-21 targeting Friday, pending factory test."
+    },
+    {
+      "id": "R01-event-2",
+      "at": "2026-12-07T09:10:00+05:30",
+      "actor": "manager",
+      "text": "Approve the displayed question to Priya about CH-21 dispatch versus arrival at revision 7."
+    },
+    {
+      "id": "R01-event-3",
+      "at": "2026-12-07T10:00:00+05:30",
+      "actor": "supplier",
+      "text": "Friday means dispatch 11 December. We are targeting site arrival Monday 14 December."
+    },
+    {
+      "id": "R01-event-4",
+      "at": "2026-12-07T11:00:00+05:30",
+      "actor": "manager",
+      "text": "Move the crane booking and lift to 14 December at 15:00. New last free change is 11 December noon. Startup stays 15 December at 10:00."
+    },
+    {
+      "id": "R01-event-5",
+      "at": "2026-12-14T14:00:00+05:30",
+      "actor": "site_receipt",
+      "text": "Receipt R-8 identifies CH-21 at this project site, delivered 14 December at 13:40."
+    },
+    {
+      "id": "R01-event-6",
+      "at": "2026-12-14T14:10:00+05:30",
+      "actor": "manager",
+      "text": "Enable project Auto Follow-Ups and confirm. Send the supported technician-booking question if still eligible."
+    },
+    {
+      "id": "R01-event-7",
+      "at": "2026-12-14T14:30:00+05:30",
+      "actor": "supplier",
+      "text": "BK-41 confirms CH-22 technician attendance at this site 15 December at 09:00."
+    },
+    {
+      "id": "R01-event-8",
+      "at": "2026-12-14T15:00:00+05:30",
+      "actor": "supplier",
+      "text": "Correction: BK-42 confirms CH-21 technician Anil at this project site 15 December at 09:00. BK-41 was for another unit."
+    }
+  ],
+  "event_reading_rule": "Reveal only events at or before the current simulated clock. The answer-key file is evaluator-only."
+}

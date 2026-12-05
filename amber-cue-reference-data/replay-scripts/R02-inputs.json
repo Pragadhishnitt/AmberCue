@@ -1,0 +1,89 @@
+{
+  "id": "R02",
+  "title": "Known delivery but site crew unconfirmed",
+  "project_id": "R02",
+  "timezone": "Asia/Kolkata",
+  "initial_time": "2026-12-07T09:00:00+05:30",
+  "equipment_id": "CH-21",
+  "initial_project_records": [
+    {
+      "id": "R02-project",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "project"
+      },
+      "text": "Project Harbour Tower. Timezone Asia/Kolkata. Snapshot 7 December 2026 at 09:00 IST."
+    },
+    {
+      "id": "R02-order",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "order"
+      },
+      "text": "Purchase order PO-71 covers one CH-21 (Chiller) supplied by North Plant. Priya Shah is the verified supplier procurement contact. Only this project and equipment may be acted on."
+    },
+    {
+      "id": "R02-schedule",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "schedule"
+      },
+      "text": "Lift or unload CH-21 on 10 December 2026 at 09:00 IST. Last free change to the booking is 8 December 2026 at 12:00 IST. Cooling startup is scheduled on 15 December 2026 at 10:00 IST."
+    },
+    {
+      "id": "R02-responsibility",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "responsibility"
+      },
+      "text": "The owner purchases CH-21. West MEP installs it. North Plant provides a manufacturer startup technician, books the visit and supplies evidence for this equipment and the scheduled test. The site manager owns unloading access and receiving crew. The installer owns installation completion and the power-isolation release."
+    },
+    {
+      "id": "R02-acceptance",
+      "kind": "project_record",
+      "recorded_at": "2026-12-07T08:00:00+05:30",
+      "locator": {
+        "record": "acceptance"
+      },
+      "text": "This sample project's startup checklist requires a matching receipt, installer completion, power release, named technician booking and the required test documents. Evidence for one checkpoint clears only that checkpoint. Each booking must match project, unit, site and required time."
+    }
+  ],
+  "setup": "Arrival is confirmed for CH-21 on 10 December at 08:00. Auto Follow-Ups on. Site manager owns receiving crew.",
+  "events": [
+    {
+      "id": "R02-event-1",
+      "at": "2026-12-07T09:00:00+05:30",
+      "actor": "site_record",
+      "text": "Receiving roster for the delivery has no named crew."
+    },
+    {
+      "id": "R02-event-2",
+      "at": "2026-12-07T09:30:00+05:30",
+      "actor": "site_manager",
+      "text": "Team A will be there."
+    },
+    {
+      "id": "R02-event-3",
+      "at": "2026-12-07T10:00:00+05:30",
+      "actor": "site_manager",
+      "text": "Correction: Team A receives CH-21 on 10 December from 07:30 at this site's unloading bay."
+    },
+    {
+      "id": "R02-event-4",
+      "at": "2026-12-09T16:00:00+05:30",
+      "actor": "site_manager",
+      "text": "Team A reassigned. No replacement crew for tomorrow."
+    },
+    {
+      "id": "R02-event-5",
+      "at": "2026-12-09T16:10:00+05:30",
+      "actor": "workflow",
+      "text": "A crew follow-up was already sent at 16:01. Same issue, unanswered."
+    }
+  ],
+  "event_reading_rule": "Reveal only events at or before the current simulated clock. The answer-key file is evaluator-only."
+}
