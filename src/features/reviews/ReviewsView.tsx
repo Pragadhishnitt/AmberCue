@@ -53,8 +53,8 @@ export function ReviewsView() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">Reviews</h2>
-        <p className="text-sm text-muted">
+        <h2 className="text-base font-semibold text-ivory">Reviews</h2>
+        <p className="text-sm text-ivory/70">
           Approve, revise, correct, or pause follow-ups with cited evidence.
         </p>
       </div>

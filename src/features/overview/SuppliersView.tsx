@@ -38,8 +38,8 @@ export function SuppliersView() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">Suppliers</h2>
-        <p className="text-sm text-muted">
+        <h2 className="text-base font-semibold text-ivory">Suppliers</h2>
+        <p className="text-sm text-ivory/70">
           Authorized vendor contacts and communication channels cited from
           project orders.
         </p>

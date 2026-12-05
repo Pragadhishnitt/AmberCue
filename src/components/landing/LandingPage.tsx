@@ -49,7 +49,7 @@ export function LandingPage() {
                   to="/"
                   className="inline-flex items-center rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
                 >
-                  <BrandWordmark dark />
+                  <BrandWordmark dark size="lg" />
                 </Link>
 
                 {activeSession && (
@@ -120,20 +120,31 @@ export function LandingPage() {
                   </motion.div>
                 </div>
 
-                {/* Right half: Opaque Sample conversation card */}
-                <motion.div
-                  initial={{ opacity: 1, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.7,
-                    delay: 0.08,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="lg:col-span-6 space-y-5"
-                >
-                  <HeroStage />
-                  <SampleConversationCard />
-                </motion.div>
+                {/* Right half: Site model and Sample conversation cards enter right-to-left */}
+                <div className="lg:col-span-6 space-y-5">
+                  <motion.div
+                    initial={{ opacity: 0, x: 56 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 1.05,
+                      delay: 0.15,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                  >
+                    <HeroStage />
+                  </motion.div>
+                  <motion.div
+                    initial={{ opacity: 0, x: 56 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 1.05,
+                      delay: 0.32,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                  >
+                    <SampleConversationCard />
+                  </motion.div>
+                </div>
               </div>
             </section>
 

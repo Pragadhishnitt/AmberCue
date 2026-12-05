@@ -151,16 +151,16 @@ export function DemoControls({
   };
 
   return (
-    <div className="border-t border-border bg-ivory px-4 py-3 text-xs">
+    <div className="border-t border-white/[0.08] bg-white/[0.03] px-4 py-3 text-xs text-ivory">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="font-medium text-charcoal hover:text-amber"
+          className="font-medium text-ivory hover:text-amber-300"
         >
           {open ? "Hide simulated controls" : "Simulated demo controls"}
         </button>
-        <span className="rounded-control border border-amber-border bg-amber-tint px-1.5 py-0.5 font-mono-num text-[11px] font-medium text-amber">
+        <span className="rounded-control border border-amber/40 bg-amber-950/50 px-1.5 py-0.5 font-mono-num text-[11px] font-medium text-amber-300">
           Simulated
         </span>
       </div>
@@ -170,7 +170,7 @@ export function DemoControls({
           {error !== null && <ErrorBanner error={error} />}
 
           <div className="space-y-1.5">
-            <Label htmlFor="sim-clock" className="text-xs">
+            <Label htmlFor="sim-clock" className="text-xs text-ivory/80">
               Simulated clock (RFC 3339)
             </Label>
             <div className="flex gap-1.5">
@@ -178,7 +178,7 @@ export function DemoControls({
                 id="sim-clock"
                 value={clockValue}
                 onChange={(e) => setClockValue(e.target.value)}
-                className="h-8 font-mono-num text-xs"
+                className="h-8 border-white/15 bg-white/[0.06] font-mono-num text-xs text-ivory"
               />
               <Button
                 type="button"
@@ -194,7 +194,7 @@ export function DemoControls({
           </div>
 
           <div className="space-y-1.5">
-            <p className="font-medium text-charcoal">
+            <p className="font-medium text-ivory">
               Simulated supplier inbox presets
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -207,7 +207,7 @@ export function DemoControls({
                     setReplyText(preset.text);
                     setClockValue(preset.asOf);
                   }}
-                  className="rounded-control border border-border bg-surface px-2 py-1 text-[11px] text-charcoal hover:border-amber-border hover:bg-amber-tint"
+                  className="rounded-control border border-white/15 bg-white/[0.06] px-2 py-1 text-[11px] text-ivory hover:border-amber/60 hover:bg-amber-950/40"
                 >
                   {preset.label}
                 </button>
@@ -217,7 +217,7 @@ export function DemoControls({
               aria-label="Simulated supplier reply text"
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
-              className="min-h-[60px] text-xs"
+              className="min-h-[60px] border-white/15 bg-white/[0.06] text-xs text-ivory placeholder:text-ivory/45"
             />
             <div className="flex items-center justify-between gap-2">
               <Button

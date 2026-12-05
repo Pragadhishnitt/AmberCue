@@ -59,14 +59,14 @@ export function EquipmentDetailView() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <Cpu className="h-5 w-5 text-amber" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-charcoal">
+          <h2 className="text-lg font-semibold text-ivory">
             <span className="font-mono-num">{eq.id}</span> · {eq.label}
           </h2>
         </div>
 
         <Link
           to={`/projects/${encodeURIComponent(project.id)}`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-charcoal"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-ivory/70 hover:text-ivory"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Overview
@@ -135,7 +135,7 @@ export function EquipmentDetailView() {
       </div>
 
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-charcoal">
+        <h3 className="text-sm font-semibold text-ivory">
           Confirmed claims & statements
         </h3>
         {eq.claims.length === 0 ? (

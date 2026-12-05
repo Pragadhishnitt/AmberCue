@@ -146,7 +146,7 @@ function CursorOrangeGlow() {
   const rawY = useMotionValue(-9999);
   const smoothX = useSpring(rawX, { stiffness: 120, damping: 24, mass: 0.5 });
   const smoothY = useSpring(rawY, { stiffness: 120, damping: 24, mass: 0.5 });
-  const background = useMotionTemplate`radial-gradient(580px circle at ${smoothX}px ${smoothY}px, rgba(234, 88, 12, 0.22) 0%, rgba(217, 119, 6, 0.10) 36%, transparent 70%)`;
+  const background = useMotionTemplate`radial-gradient(600px circle at ${smoothX}px ${smoothY}px, rgba(249, 115, 22, 0.27) 0%, rgba(234, 88, 12, 0.13) 35%, rgba(217, 119, 6, 0.04) 58%, transparent 72%)`;
 
   useEffect(() => {
     const reduced = window.matchMedia?.(

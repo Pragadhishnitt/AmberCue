@@ -39,10 +39,10 @@ export function OrdersView() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">
+        <h2 className="text-base font-semibold text-ivory">
           Purchase orders
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ivory/70">
           Confirmed purchase orders linked to equipment tags and supplier
           evidence.
         </p>

@@ -28,17 +28,20 @@ export function AmberMark({ className }: { className?: string }) {
 
 export function BrandWordmark({
   dark = false,
+  size = "md",
   className,
 }: {
   dark?: boolean;
+  size?: "md" | "lg";
   className?: string;
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <AmberMark />
+      <AmberMark className={size === "lg" ? "h-9 w-9" : undefined} />
       <span
         className={cn(
-          "text-base font-semibold tracking-tight",
+          "font-semibold tracking-tight",
+          size === "lg" ? "text-xl" : "text-base",
           dark ? "text-ivory" : "text-charcoal"
         )}
       >

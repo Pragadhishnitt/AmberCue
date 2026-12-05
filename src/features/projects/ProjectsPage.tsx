@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { getAmberApi } from "@/api/client";
 import { queryKeys } from "@/api/queryKeys";
 import type { Project } from "@/api/types";
+import { BackgroundVideo } from "@/components/landing/BackgroundVideo";
 import { BrandWordmark } from "@/components/landing/BrandMark";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -91,11 +92,13 @@ export function ProjectsPage() {
   const projects = projectsQuery.data ?? [];
 
   return (
-    <div className="min-h-screen bg-ivory text-charcoal">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+    <div className="relative min-h-screen overflow-hidden bg-[#0e0c10] text-ivory">
+      <BackgroundVideo />
+
+      <header className="relative z-10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6">
           <Link to="/" className="inline-flex items-center rounded-control">
-            <BrandWordmark />
+            <BrandWordmark dark />
           </Link>
 
           <div className="flex items-center gap-3 text-sm">
@@ -114,7 +117,7 @@ export function ProjectsPage() {
                 {wsSettingsQuery.data.auto_follow_ups ? "On" : "Off"}
               </StatusBadge>
             )}
-            <span className="text-muted hidden sm:inline">
+            <span className="hidden text-ivory/70 sm:inline">
               {session?.username}
             </span>
             <Button
@@ -130,13 +133,13 @@ export function ProjectsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-charcoal">
+            <h1 className="bg-gradient-to-r from-ivory via-amber-200 to-amber-400 bg-clip-text text-2xl font-semibold tracking-tight text-transparent">
               Projects
             </h1>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-sm text-ivory/75">
               Open a project to review findings, cited evidence and outgoing
               questions.
             </p>
@@ -193,7 +196,7 @@ export function ProjectsPage() {
               return (
                 <Card
                   key={project.id}
-                  className="flex flex-col justify-between transition-colors hover:border-border-strong"
+                  className="flex flex-col justify-between transition-all duration-200 hover:-translate-y-1.5 hover:border-amber hover:shadow-[0_0_32px_rgba(245,158,11,0.38),0_22px_48px_-12px_rgba(217,119,6,0.55)]"
                 >
                   <CardHeader>
                     <div className="flex items-start justify-between gap-2">

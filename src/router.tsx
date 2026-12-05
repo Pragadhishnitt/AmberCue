@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link } from "react-router-dom";
 import { ProjectLayout } from "@/components/app/ProjectLayout";
+import { BackgroundVideo } from "@/components/landing/BackgroundVideo";
 import { LandingPage } from "@/components/landing/LandingPage";
 import { ProtectedRoute } from "@/features/auth/ProtectedRoute";
 import { RegisterPage } from "@/features/auth/RegisterPage";
@@ -18,8 +19,9 @@ import { SettingsView } from "@/features/settings/SettingsView";
 
 function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ivory p-6 text-charcoal">
-      <div className="rounded-card border border-border bg-surface p-6 max-w-md space-y-3 text-center">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#0e0c10] p-6 text-charcoal">
+      <BackgroundVideo />
+      <div className="relative z-10 rounded-card border border-border bg-surface p-6 max-w-md space-y-3 text-center shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]">
         <h1 className="text-lg font-semibold">Page not found</h1>
         <p className="text-sm text-muted">
           The requested page does not exist in Amber Cue.

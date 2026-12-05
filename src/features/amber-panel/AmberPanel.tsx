@@ -162,12 +162,12 @@ export function AmberPanel({
   return (
     <section
       aria-label="Amber agent panel"
-      className="flex h-full flex-col bg-surface"
+      className="flex h-full flex-col bg-transparent text-ivory"
     >
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+      <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold text-charcoal">Amber</h2>
-          <p className="text-xs text-muted">
+          <h2 className="text-sm font-semibold text-ivory">Amber</h2>
+          <p className="text-xs text-ivory/65">
             {project.name} ·{" "}
             <span className="font-mono-num">
               {transportMode === "sse"
@@ -186,11 +186,12 @@ export function AmberPanel({
           onClick={toggleMute}
           aria-label={muted ? "Unmute voice playback" : "Mute voice playback"}
           title={muted ? "Unmute voice playback" : "Mute voice playback"}
+          className="text-ivory/75 hover:bg-white/10 hover:text-ivory"
         >
           {muted ? (
-            <VolumeX className="h-4 w-4 text-muted" />
+            <VolumeX className="h-4 w-4 text-ivory/60" />
           ) : (
-            <Volume2 className="h-4 w-4 text-charcoal" />
+            <Volume2 className="h-4 w-4 text-ivory" />
           )}
         </Button>
       </div>
@@ -216,19 +217,19 @@ export function AmberPanel({
               <article
                 key={msg.id}
                 className={cn(
-                  "rounded-control border p-3 text-sm space-y-2",
+                  "rounded-control border p-3 text-sm space-y-2 backdrop-blur-md",
                   isAmber
-                    ? "border-amber-border bg-surface"
+                    ? "border-amber/40 bg-amber-950/35"
                     : isSupplier
-                      ? "border-border bg-ivory"
-                      : "border-border bg-surface-subtle"
+                      ? "border-white/12 bg-white/[0.06]"
+                      : "border-white/15 bg-white/[0.09]"
                 )}
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span
                     className={cn(
                       "font-medium uppercase tracking-wide",
-                      isAmber ? "text-amber" : "text-muted"
+                      isAmber ? "text-amber-400" : "text-ivory/65"
                     )}
                   >
                     {msg.role === "user"
@@ -239,7 +240,7 @@ export function AmberPanel({
                   </span>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono-num text-muted">
+                    <span className="font-mono-num text-ivory/55">
                       {formatShortTime(msg.created_at, project.timezone)}
                     </span>
                     {isAmber && (
@@ -247,7 +248,7 @@ export function AmberPanel({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-6 w-6"
+                        className="h-6 w-6 text-ivory/70 hover:bg-white/10 hover:text-ivory"
                         aria-label={
                           isSpeaking
                             ? "Stop reading answer"
@@ -256,16 +257,16 @@ export function AmberPanel({
                         onClick={() => toggleSpeakMessage(msg.id, msg.text)}
                       >
                         {isSpeaking ? (
-                          <Square className="h-3 w-3 text-amber" />
+                          <Square className="h-3 w-3 text-amber-400" />
                         ) : (
-                          <Volume2 className="h-3.5 w-3.5 text-muted" />
+                          <Volume2 className="h-3.5 w-3.5 text-ivory/60" />
                         )}
                       </Button>
                     )}
                   </div>
                 </div>
 
-                <p className="text-charcoal leading-relaxed whitespace-pre-wrap">
+                <p className="text-ivory/90 leading-relaxed whitespace-pre-wrap">
                   {msg.text}
                 </p>
 
@@ -289,9 +290,9 @@ export function AmberPanel({
         {isWorkInProgress && (
           <div
             role="status"
-            className="rounded-control border border-border bg-ivory px-3 py-2 text-xs text-muted space-y-1"
+            className="rounded-control border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-ivory/70 space-y-1"
           >
-            <p className="font-medium text-charcoal">
+            <p className="font-medium text-ivory">
               {activeRun.status === "queued"
                 ? "Run queued"
                 : "Run in progress"}
@@ -308,11 +309,11 @@ export function AmberPanel({
         )}
 
         {trail.length > 0 && (
-          <div className="rounded-control border border-border bg-ivory p-2.5 space-y-1">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted">
+          <div className="rounded-control border border-white/10 bg-white/[0.04] p-2.5 space-y-1">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ivory/60">
               Activity trail
             </p>
-            <ul className="space-y-1 text-xs text-muted">
+            <ul className="space-y-1 text-xs text-ivory/70">
               {trail.slice(-4).map((ev) => (
                 <li
                   key={`${ev.project_id}-${ev.cursor}`}
@@ -330,7 +331,7 @@ export function AmberPanel({
       </div>
 
       {/* Composer */}
-      <div className="border-t border-border p-3 space-y-2 bg-surface">
+      <div className="border-t border-white/[0.08] bg-white/[0.03] p-3 space-y-2 backdrop-blur-sm">
         {sendError !== null && (
           <ErrorBanner
             error={sendError}
@@ -339,13 +340,13 @@ export function AmberPanel({
         )}
 
         {voiceNote && (
-          <p className="text-xs text-muted" role="status">
+          <p className="text-xs text-ivory/65" role="status">
             {voiceNote}
           </p>
         )}
 
         {listening && (
-          <p className="text-xs font-medium text-amber" role="status">
+          <p className="text-xs font-medium text-amber-400" role="status">
             Listening for question...
           </p>
         )}
@@ -367,7 +368,7 @@ export function AmberPanel({
                 clientMsgIdRef.current = null;
               }
             }}
-            className="min-h-[72px] resize-none"
+            className="min-h-[72px] resize-none border-white/15 bg-white/[0.06] text-ivory placeholder:text-ivory/45"
           />
 
           <div className="flex items-center justify-between gap-2">

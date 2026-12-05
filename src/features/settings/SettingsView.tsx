@@ -194,10 +194,10 @@ export function SettingsView() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">
+        <h2 className="text-base font-semibold text-ivory">
           Automation settings
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ivory/70">
           Control whether eligible follow-ups send automatically or await human
           approval.
         </p>

@@ -170,10 +170,10 @@ export function DeliveriesView() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-charcoal">
+        <h2 className="text-base font-semibold text-ivory">
           Delivery forecasts
         </h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-ivory/70">
           Evidence-backed arrival estimates. Unsupported delivery dates appear
           as Arrival unknown.
         </p>
