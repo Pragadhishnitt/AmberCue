@@ -8,6 +8,7 @@ from app.routers import (
     auth,
     demo,
     events,
+    imports,
     issues,
     mcp_proxy,
     procurement,
@@ -34,6 +35,7 @@ app.include_router(auth.router)
 app.include_router(workspace.router)
 app.include_router(projects.router)
 app.include_router(tokens.router)
+app.include_router(imports.router)
 app.include_router(procurement.router)
 app.include_router(issues.router)
 app.include_router(events.router)

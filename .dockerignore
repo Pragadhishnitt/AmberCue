@@ -22,4 +22,6 @@ venv
 .mypy_cache
 .ruff_cache
 amber-cue-design
+# Uploaded originals live in the amber_cue_storage volume, not in the image
+backend/storage
 cookies.txt
