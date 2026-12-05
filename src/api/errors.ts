@@ -169,6 +169,26 @@ export function toAmberError(err: unknown): AmberError {
       request_id: "client-timeout",
     });
   }
+  // A failed run carries its error as a plain object, not a thrown exception.
+  if (isRecord(err) && typeof err.code === "string" && typeof err.message === "string") {
+    const retryable = err.retryable === true;
+    return new AmberError(
+      retryable || err.code === "temporarily_unavailable" ? 503 : 422,
+      {
+        code: err.code,
+        message: err.message,
+        field_errors: parseFieldErrors(err.field_errors),
+        retryable,
+        request_id: typeof err.request_id === "string" ? err.request_id : "unavailable",
+        ...(typeof err.current_version === "number"
+          ? { current_version: err.current_version }
+          : {}),
+        ...(typeof err.current_evidence_revision === "number"
+          ? { current_evidence_revision: err.current_evidence_revision }
+          : {}),
+      }
+    );
+  }
   return new AmberError(500, {
     code: "unknown_error",
     message: "An unexpected error occurred.",
