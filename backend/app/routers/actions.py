@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import uuid
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -20,6 +20,7 @@ from app.schemas.actions import AcceptedOut, Resolution, VersionCheck
 from app.schemas.issues import FollowUpOut
 from app.services.event_writer import append_event
 from app.services.project_mapper import compute_project_settings, get_workspace_auto_follow_up
+from app.services.run_worker import execute_chat_run
 
 router = APIRouter(prefix="/api/v1/projects/{project_id}", tags=["actions"])
 
@@ -45,6 +46,7 @@ def resolve_review(
     project_id: str,
     review_id: str,
     payload: Resolution,
+    background_tasks: BackgroundTasks,
     auth: AuthContext = Depends(require_csrf),
     idempotency_key: str = Depends(require_idempotency_key),
     db: Session = Depends(get_db),
@@ -105,13 +107,14 @@ def resolve_review(
     review.resolution = payload.decision
     review.version += 1
 
+    is_correction = payload.decision == "correct"
     run_id = f"run-{uuid.uuid4().hex[:16]}"
     run = Run(
         project_id=project_id,
         id=run_id,
         trace_id=f"trace-{uuid.uuid4().hex[:16]}",
         trigger="review",
-        status="succeeded",
+        status="queued" if is_correction else "succeeded",
         created_at=now,
         updated_at=now,
         result_ids=[review.id],
@@ -179,10 +182,10 @@ def resolve_review(
         db,
         project_id=project_id,
         run_id=run_id,
-        type="run.succeeded",
+        type="run.queued" if is_correction else "run.succeeded",
         resource_type="run",
         resource_id=run_id,
-        summary="Review resolution completed.",
+        summary="Re-assessment queued after manual correction." if is_correction else "Review resolution completed.",
     )
 
     out = AcceptedOut(
@@ -200,6 +203,8 @@ def resolve_review(
         response_body=out.model_dump(mode="json"),
     )
     db.commit()
+    if is_correction:
+        background_tasks.add_task(execute_chat_run, project_id, run_id, payload.reason)
     return out
 
 

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
 
     # External Cue MCP Server
     cue_mcp_url: str = "http://localhost:8001/mcp"
+    cue_service_token: str = ""
 
     # Security / Cookie settings
     allowed_origins: list[str] = ["http://localhost:5173"]

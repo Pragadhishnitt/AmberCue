@@ -62,7 +62,7 @@ def simulate_reply(
     auth: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> MessageAcceptedOut | JSONResponse:
-    _require_sample_project(db, project_id, auth.user.workspace_id)
+    project = _require_sample_project(db, project_id, auth.user.workspace_id)
     workspace_id = auth.user.workspace_id
     req_hash = canonical_hash(
         {
@@ -88,17 +88,32 @@ def simulate_reply(
         raise ApiException(status_code=404, code="not_found", message="Supplier not found.")
 
     now = datetime.now(timezone.utc)
+    msg_time = project.as_of
     msg_id = f"msg-{uuid.uuid4().hex[:16]}"
+    src_id = f"src-{uuid.uuid4().hex[:12]}"
     run_id = f"run-{uuid.uuid4().hex[:16]}"
+
+    db.add(
+        EvidenceSource(
+            project_id=project_id,
+            id=src_id,
+            locator={
+                "kind": "message",
+                "message_id": msg_id,
+                "excerpt": payload.text,
+            },
+        )
+    )
+    project.evidence_revision += 1
 
     reply_msg = Message(
         project_id=project_id,
         id=msg_id,
         role="supplier",
         text=payload.text,
-        created_at=now,
+        created_at=msg_time,
         run_id=run_id,
-        source_ids=[],
+        source_ids=[src_id],
         client_message_id=payload.client_message_id,
     )
     run = Run(
@@ -120,6 +135,10 @@ def simulate_reply(
         if fu is not None and fu.status == "sent":
             fu.status = "answered"
             fu.version += 1
+        rec = db.get(Recommendation, (project_id, fu.recommendation_id)) if fu is not None else None
+        fallback_eq_id = rec.equipment_id if rec is not None else None
+    else:
+        fallback_eq_id = None
 
     db.flush()
 
@@ -137,9 +156,9 @@ def simulate_reply(
                 "project_id": project_id,
                 "role": "supplier",
                 "text": payload.text,
-                "created_at": now.isoformat(),
+                "created_at": msg_time.isoformat(),
                 "run_id": run_id,
-                "source_ids": [],
+                "source_ids": [src_id],
             }
         },
     )
@@ -185,7 +204,14 @@ def simulate_reply(
             return JSONResponse(status_code=replay.status_code, content=replay.response_body)
         raise ApiException(status_code=409, code="idempotency_conflict", message="Conflicting message ID.") from exc
 
-    background_tasks.add_task(execute_chat_run, project_id, run_id, payload.text)
+    background_tasks.add_task(
+        execute_chat_run,
+        project_id,
+        run_id,
+        payload.text,
+        source_ids=[src_id],
+        fallback_equipment_id=fallback_eq_id,
+    )
     return out
 
 
