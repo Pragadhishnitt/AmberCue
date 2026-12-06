@@ -14,8 +14,17 @@ def _make_engine():
     settings = get_settings()
     if not settings.database_url:
         raise RuntimeError("DATABASE_URL is not configured in .env")
-    # pool_pre_ping avoids stale connections through Supabase's pooler
-    return create_engine(settings.database_url, pool_pre_ping=True)
+    # pool_pre_ping avoids stale connections through Supabase's pooler;
+    # prepare_threshold=None is required for Supavisor transaction mode (:6543).
+    kwargs: dict = {"pool_pre_ping": True}
+    if settings.database_url.startswith("postgresql"):
+        kwargs.update(
+            pool_size=4,
+            max_overflow=4,
+            pool_timeout=15,
+            connect_args={"prepare_threshold": None},
+        )
+    return create_engine(settings.database_url, **kwargs)
 
 
 _engine = None
