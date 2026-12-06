@@ -36,7 +36,8 @@ def summarise() -> dict:
         elif row.get("kind") == "model":
             label = row.get("reported_model") or row.get("target")
             if row.get("provider") and row.get("reported_model"):
-                label = f"{row['provider']}:{row['reported_model']} via {row.get('config_id', 'portkey')}"
+                via = f" via {row['config_id']}" if row.get("config_id") else ""
+                label = f"{row['provider']}:{row['reported_model']}{via}"
             models[(row["task"], label)].append(row)
     with_model = {r["trace_id"] for r in rows if r.get("kind") == "model"}
     cost_by_trace: dict[str, float] = defaultdict(float)

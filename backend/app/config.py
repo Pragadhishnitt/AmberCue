@@ -25,19 +25,20 @@ class Settings(BaseSettings):
     cue_mcp_url: str = "http://localhost:8001/mcp"
     cue_service_token: str = ""
 
-    # Portkey AI Gateway
-    portkey_api_key: str = ""
-    portkey_base_url: str = ""
-    portkey_agents_config_id: str = ""
-    portkey_documents_config_id: str = ""
-    portkey_ingestion_config_id: str = ""
-    portkey_ingestion_request_model: str = "gpt-4o-mini"
-    portkey_timeout_seconds: float = 30.0
+    # Google Gemini API (document ingestion)
+    google_api_key_1: str = ""
+    google_api_key_2: str = ""
+    google_api_key_3: str = ""
+    google_api_key_4: str = ""
+    google_api_key_5: str = ""
+    google_api_key: str = ""
+    google_model: str = "gemini-2.5-flash"
+    llm_timeout_seconds: float = 30.0
 
     # Import pipeline (PDF/CSV upload -> reviewable draft)
     # Where uploaded originals are kept. Empty means backend/storage (the Docker volume).
     import_storage_dir: str = ""
-    # "auto": use the Portkey ingestion Config when it is set, else pattern rules.
+    # "auto": use the Gemini API when GOOGLE_API_KEY_* is set, else pattern rules.
     # "rules": never call a model. "model": fail the run if the model is unavailable.
     import_extractor: str = "auto"
 

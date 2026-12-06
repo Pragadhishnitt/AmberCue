@@ -6,8 +6,7 @@ alembic>=1.14.0
 pydantic-settings>=2.6.0
 python-dotenv>=1.0.1
 httpx>=0.28.0
-# Import pipeline: multipart uploads, PDF text, Portkey ingestion Config, IANA zones on slim images
+# Import pipeline: multipart uploads, PDF text, Gemini API via httpx, IANA zones on slim images
 python-multipart>=0.0.9
 pypdf>=5.0
-portkey-ai>=2.0
 tzdata>=2024.1

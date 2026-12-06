@@ -220,8 +220,7 @@ MODEL_ANSWER = {
 def _use_model(monkeypatch, mode: str = "auto") -> None:
     settings = get_settings()
     monkeypatch.setattr(settings, "import_extractor", mode)
-    monkeypatch.setattr(settings, "portkey_api_key", "test-key")
-    monkeypatch.setattr(settings, "portkey_ingestion_config_id", "pc-test")
+    monkeypatch.setattr(settings, "google_api_key_1", "test-key")
 
 
 def test_model_answer_is_parsed_defensively_and_grounded(monkeypatch):

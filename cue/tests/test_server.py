@@ -49,29 +49,65 @@ def test_health_names_the_models(client):
     assert set(body["models"]) == {"evidence", "wording"}
 
 
-def test_portkey_config_resolution_prefers_task_specific_then_agents_fallback(monkeypatch):
+def test_provider_routing_and_model_resolution(monkeypatch):
     from cue import llm
 
     for var in (
-        "PORTKEY_API_KEY", "PORTKEY_AGENTS_CONFIG_ID", "PORTKEY_DOCUMENTS_CONFIG_ID",
-        "PORTKEY_EVIDENCE_CONFIG_ID", "PORTKEY_WORDING_CONFIG_ID", "PORTKEY_INGESTION_CONFIG_ID",
-        "PORTKEY_EVIDENCE_REQUEST_MODEL", "PORTKEY_CONFIG_ID",
+        "GOOGLE_API_KEY", "GOOGLE_MODEL", "GROQ_API_KEY", "GROQ_MODEL",
+        *(f"GOOGLE_API_KEY_{i}" for i in range(1, 6)),
+        *(f"GROQ_API_KEY_{i}" for i in range(1, 6)),
     ):
         monkeypatch.delenv(var, raising=False)
 
-    monkeypatch.setenv("PORTKEY_API_KEY", "pk-test")
-    monkeypatch.setenv("PORTKEY_AGENTS_CONFIG_ID", "pc-agents-1")
-    monkeypatch.setenv("PORTKEY_DOCUMENTS_CONFIG_ID", "pc-docs-1")
-    assert llm.configured("evidence")
-    assert llm.targets_for("evidence")[0].config_id == "pc-agents-1"
-    assert llm.targets_for("wording")[0].config_id == "pc-agents-1"
-    assert llm.targets_for("ingestion")[0].config_id == "pc-docs-1"
+    assert not llm.configured("evidence")
+    assert not llm.configured("ingestion")
 
-    monkeypatch.setenv("PORTKEY_EVIDENCE_CONFIG_ID", "pc-ev-override")
-    monkeypatch.setenv("PORTKEY_EVIDENCE_REQUEST_MODEL", "custom-model")
-    ev_target = llm.targets_for("evidence")[0]
-    assert ev_target.config_id == "pc-ev-override"
-    assert ev_target.request_model == "custom-model"
+    monkeypatch.setenv("GROQ_API_KEY_1", "gsk-test-1")
+    monkeypatch.setenv("GOOGLE_API_KEY_1", "goog-test-1")
+    monkeypatch.setenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    monkeypatch.setenv("GOOGLE_MODEL", "gemini-2.5-flash")
+
+    assert llm.configured("evidence")
+    assert llm.configured("wording")
+    assert llm.configured("ingestion")
+
+    ev = llm.targets_for("evidence")[0]
+    wd = llm.targets_for("wording")[0]
+    ing = llm.targets_for("ingestion")[0]
+    assert (ev.provider, ev.model) == ("groq", "llama-3.3-70b-versatile")
+    assert (wd.provider, wd.model) == ("groq", "llama-3.3-70b-versatile")
+    assert (ing.provider, ing.model) == ("google", "gemini-2.5-flash")
+
+
+def test_chat_json_falls_back_across_api_keys_on_quota(monkeypatch):
+    import httpx
+    from cue import llm
+
+    for var in ("GROQ_API_KEY", *(f"GROQ_API_KEY_{i}" for i in range(1, 6))):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("GROQ_API_KEY_1", "gsk-exhausted")
+    monkeypatch.setenv("GROQ_API_KEY_2", "gsk-working")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+    seen_auths: list[str] = []
+
+    def fake_post(url, *, headers, json, timeout):  # noqa: ARG001
+        seen_auths.append(headers["Authorization"])
+        if headers["Authorization"] == "Bearer gsk-exhausted":
+            return httpx.Response(429, json={"error": {"message": "rate_limit_exceeded"}})
+        return httpx.Response(
+            200,
+            json={
+                "model": "openai/gpt-oss-120b",
+                "choices": [{"message": {"content": "{\"ok\": true}"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    result = llm.chat_json("evidence", "sys", "usr", trace_id="trace-fb", tool="read_evidence")
+    assert result == {"ok": True}
+    assert seen_auths == ["Bearer gsk-exhausted", "Bearer gsk-working"]
 
 
 def test_tool_list_is_the_published_contract(client):

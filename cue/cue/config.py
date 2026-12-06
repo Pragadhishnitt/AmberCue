@@ -24,6 +24,18 @@ def _flag(name: str, default: bool) -> bool:
     return raw.strip().lower() not in ("0", "off", "false", "no")
 
 
+def _collect_keys(prefix: str) -> tuple[str, ...]:
+    keys: list[str] = []
+    for i in range(1, 6):
+        val = os.environ.get(f"{prefix}_API_KEY_{i}", "").strip()
+        if val and val not in keys:
+            keys.append(val)
+    single = os.environ.get(f"{prefix}_API_KEY", "").strip()
+    if single and single not in keys:
+        keys.append(single)
+    return tuple(keys)
+
+
 @dataclass(frozen=True)
 class Settings:
     store: str
@@ -38,8 +50,10 @@ class Settings:
     min_slack_hours: float
     review_confidence: float
     max_contacts: int
-    portkey_api_key: str
-    portkey_base_url: str
+    google_api_keys: tuple[str, ...]
+    google_model: str
+    groq_api_keys: tuple[str, ...]
+    groq_model: str
     llm_timeout_seconds: float
     usage_log: Path
 
@@ -61,8 +75,10 @@ def get_settings() -> Settings:
         min_slack_hours=float(os.environ.get("CUE_MIN_SLACK_HOURS", "48")),
         review_confidence=float(os.environ.get("CUE_REVIEW_CONFIDENCE", "0.6")),
         max_contacts=int(os.environ.get("CUE_MAX_CONTACTS", "2")),
-        portkey_api_key=os.environ.get("PORTKEY_API_KEY", "").strip(),
-        portkey_base_url=os.environ.get("PORTKEY_BASE_URL", "").strip(),
+        google_api_keys=_collect_keys("GOOGLE"),
+        google_model=os.environ.get("GOOGLE_MODEL", "").strip() or "gemini-2.5-flash",
+        groq_api_keys=_collect_keys("GROQ"),
+        groq_model=os.environ.get("GROQ_MODEL", "").strip() or "openai/gpt-oss-120b",
         llm_timeout_seconds=float(os.environ.get("CUE_LLM_TIMEOUT_SECONDS", "30")),
         usage_log=Path(os.environ.get("CUE_USAGE_LOG") or CUE_DIR / ".cue" / "usage.jsonl"),
     )

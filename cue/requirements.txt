@@ -3,7 +3,6 @@ starlette>=1.0
 uvicorn>=0.32
 anyio>=4.4
 httpx>=0.28
-portkey-ai>=2.0
 jsonschema>=4.18
 python-dotenv>=1.0.1
 psycopg[binary]>=3.2

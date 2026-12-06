@@ -1,4 +1,4 @@
-"""Read PDF pages through the Portkey ingestion Config and return typed facts.
+"""Read PDF pages through Google Gemini API and return typed facts.
 
 The model proposes; it decides nothing. Its answer is parsed defensively and then
 passed through `facts.ground`, which discards any item whose quoted excerpt is not
@@ -14,6 +14,8 @@ import json
 import logging
 import time
 from typing import Any
+
+import httpx
 
 from app.config import get_settings
 from app.services.importer.facts import (
@@ -32,6 +34,10 @@ from app.services.importer.textutil import slug
 log = logging.getLogger("amber.importer")
 
 TASK = "ingestion"
+DEFAULT_GOOGLE_MODEL = "gemini-2.5-flash"
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+_FALLBACK_STATUSES = frozenset({401, 402, 403, 429})
+_QUOTA_MARKERS = ("quota", "rate_limit", "rate limit", "resource_exhausted", "insufficient_quota", "credit", "billing")
 MAX_PROMPT_CHARS = 48_000
 MAX_ITEMS_PER_KIND = 200
 
@@ -76,15 +82,37 @@ class ModelUnavailable(Exception):
         self.retryable = retryable
 
 
-def _target() -> tuple[str, str, str]:
+def _api_keys() -> list[str]:
     settings = get_settings()
-    config_id = (settings.portkey_ingestion_config_id or settings.portkey_documents_config_id).strip()
-    return settings.portkey_api_key.strip(), config_id, settings.portkey_ingestion_request_model.strip() or "gpt-4o-mini"
+    raw = (
+        settings.google_api_key_1,
+        settings.google_api_key_2,
+        settings.google_api_key_3,
+        settings.google_api_key_4,
+        settings.google_api_key_5,
+        settings.google_api_key,
+    )
+    keys: list[str] = []
+    for val in raw:
+        cleaned = (val or "").strip()
+        if cleaned and cleaned not in keys:
+            keys.append(cleaned)
+    return keys
+
+
+def _model() -> str:
+    return (get_settings().google_model or "").strip() or DEFAULT_GOOGLE_MODEL
 
 
 def configured() -> bool:
-    api_key, config_id, _ = _target()
-    return bool(api_key and config_id)
+    return bool(_api_keys())
+
+
+def _should_fallback(status_code: int, body: str) -> bool:
+    if status_code in _FALLBACK_STATUSES:
+        return True
+    lower = body.lower()
+    return any(marker in lower for marker in _QUOTA_MARKERS)
 
 
 def _strip_fence(content: str | None) -> str:
@@ -95,67 +123,80 @@ def _strip_fence(content: str | None) -> str:
 
 
 def chat_json(system: str, user: str, *, trace_id: str, calls: list[dict[str, Any]]) -> dict[str, Any]:
-    """One language task through Portkey with a single bounded retry. Appends a usage record per attempt."""
-    api_key, config_id, request_model = _target()
-    if not api_key or not config_id:
-        raise ModelUnavailable("Portkey API key or ingestion Config ID is not configured.", retryable=False)
-    try:
-        from portkey_ai import Portkey
-    except ImportError as exc:
-        raise ModelUnavailable("The portkey-ai package is not installed on the server.", retryable=False) from exc
+    """One language task through Google Gemini with key fallback and bounded retry. Appends a usage record per attempt."""
+    keys = _api_keys()
+    if not keys:
+        raise ModelUnavailable("No GOOGLE_API_KEY_* is configured for document ingestion.", retryable=False)
 
     settings = get_settings()
-    kwargs: dict[str, Any] = {"api_key": api_key}
-    if settings.portkey_base_url.strip():
-        kwargs["base_url"] = settings.portkey_base_url.strip()
-    client = Portkey(**kwargs).with_options(config=config_id, trace_id=trace_id)
-    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    model = _model()
+    url = f"{GEMINI_API_BASE}/{model}:generateContent"
+    payload = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+    }
 
     last_error = "no attempt made"
-    for attempt in (1, 2):
-        started = time.monotonic()
-        record: dict[str, Any] = {
-            "task": TASK, "trace_id": trace_id, "config_id": config_id,
-            "request_model": request_model, "attempt": attempt,
-        }
-        retry = False
-        try:
-            response = client.chat.completions.create(
-                model=request_model,
-                messages=messages,
-                temperature=0,
-                response_format={"type": "json_object"},
-                timeout=settings.portkey_timeout_seconds,
-            )
-            usage = getattr(response, "usage", None)
-            record.update(
-                duration_ms=round((time.monotonic() - started) * 1000),
-                reported_model=getattr(response, "model", None),
-                prompt_tokens=getattr(usage, "prompt_tokens", None),
-                completion_tokens=getattr(usage, "completion_tokens", None),
-                cost_usd=None,  # unknown: the gateway does not report cost on the response
-            )
-            parsed = json.loads(_strip_fence(response.choices[0].message.content))
-            if not isinstance(parsed, dict):
-                raise ValueError("the model returned JSON that is not an object")
-            calls.append({**record, "outcome": "ok"})
-            return parsed
-        except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
-            last_error = f"unusable response ({type(exc).__name__})"
-        except Exception as exc:  # noqa: BLE001 - SDK error classes differ between versions
-            status = getattr(exc, "status_code", None)
-            name = type(exc).__name__
-            last_error = f"HTTP {status}" if status else name
-            transient = any(word in name.lower() for word in ("timeout", "connection", "internalserver", "transport"))
-            retry = transient or (isinstance(status, int) and (status >= 500 or status == 408))
-        record.setdefault("duration_ms", round((time.monotonic() - started) * 1000))
-        calls.append({**record, "outcome": last_error})
-        log.warning("ingestion model attempt %s failed: %s (trace %s)", attempt, last_error, trace_id)
-        if not retry:
+    for key_index, api_key in enumerate(keys, start=1):
+        fallback_next_key = False
+        for attempt in (1, 2):
+            started = time.monotonic()
+            record: dict[str, Any] = {
+                "task": TASK,
+                "trace_id": trace_id,
+                "provider": "google",
+                "request_model": model,
+                "key_index": key_index,
+                "attempt": attempt,
+            }
+            retry = False
+            try:
+                response = httpx.post(
+                    url,
+                    headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+                    json=payload,
+                    timeout=settings.llm_timeout_seconds,
+                )
+                if response.status_code >= 400:
+                    last_error = f"HTTP {response.status_code}"
+                    if _should_fallback(response.status_code, response.text):
+                        fallback_next_key = True
+                    elif response.status_code >= 500 or response.status_code == 408:
+                        retry = True
+                else:
+                    data = response.json()
+                    usage = data.get("usageMetadata") or {}
+                    record.update(
+                        duration_ms=round((time.monotonic() - started) * 1000),
+                        reported_model=data.get("modelVersion") or model,
+                        prompt_tokens=usage.get("promptTokenCount"),
+                        completion_tokens=usage.get("candidatesTokenCount"),
+                        cost_usd=None,
+                    )
+                    content = data["candidates"][0]["content"]["parts"][0]["text"]
+                    parsed = json.loads(_strip_fence(content))
+                    if not isinstance(parsed, dict):
+                        raise ValueError("the model returned JSON that is not an object")
+                    calls.append({**record, "outcome": "ok"})
+                    return parsed
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                last_error, retry = type(exc).__name__, True
+            except (ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+                last_error = f"unusable response ({type(exc).__name__})"
+
+            record.setdefault("duration_ms", round((time.monotonic() - started) * 1000))
+            calls.append({**record, "outcome": last_error})
+            log.warning("ingestion model attempt %s (key %s) failed: %s (trace %s)", attempt, key_index, last_error, trace_id)
+            if fallback_next_key or not retry:
+                break
+            if attempt == 1:
+                time.sleep(0.6)
+
+        if not fallback_next_key and not retry:
             break
-        if attempt == 1:
-            time.sleep(0.6)
-    raise ModelUnavailable(f"The model gateway did not return a usable answer ({last_error}).")
+
+    raise ModelUnavailable(f"Google Gemini API did not return a usable answer ({last_error}).")
 
 
 def _cites(raw: Any, allowed_documents: set[str]) -> list[Cite]:

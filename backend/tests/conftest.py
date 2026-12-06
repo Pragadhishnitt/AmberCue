@@ -1,7 +1,7 @@
 """Test setup: an in-memory SQLite database, a signed-in manager, and upload helpers.
 
 The environment is set before the app is imported so that tests never read a real
-database URL or Portkey key from the repo's .env, and never call a model gateway.
+database URL or API key from the repo's .env, and never call a model provider.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["IMPORT_EXTRACTOR"] = "rules"
 os.environ["IMPORT_STORAGE_DIR"] = tempfile.mkdtemp(prefix="amber-import-tests-")
-for _name in ("PORTKEY_API_KEY", "PORTKEY_INGESTION_CONFIG_ID", "PORTKEY_DOCUMENTS_CONFIG_ID", "PORTKEY_BASE_URL"):
+for _name in ("GOOGLE_API_KEY", "GOOGLE_MODEL", *(f"GOOGLE_API_KEY_{i}" for i in range(1, 6))):
     os.environ[_name] = ""
 
 import pytest  # noqa: E402
