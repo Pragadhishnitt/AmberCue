@@ -2,6 +2,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  FileText,
   FileUp,
   Plus,
   Save,
@@ -71,6 +74,129 @@ const MAPPING_FIELDS = [
   "notes",
 ];
 const MAPPING_FIELDS_LIST_ID = "import-mapping-fields";
+
+const SAMPLE_PDF = "/sample-docs/beta-order-and-update.pdf";
+const SAMPLE_CSV = "/sample-docs/beta-site-schedule.csv";
+
+const SAMPLE_PDF_PAGES = [
+  {
+    page: "Page 1 · purchase order",
+    lines: [
+      "Purchase order PO-B204",
+      "PO-B204 covers one air handling unit AHU-07.",
+      "Supplier: Ventra Air Systems.",
+      "Supplier contact for AHU-07: Leena Rao, by email.",
+      "Eastline Mechanical will install AHU-07.",
+    ],
+  },
+  {
+    page: "Page 2 · supplier update",
+    lines: [
+      "Subject: AHU-07 / dispatch update",
+      "Targeting factory dispatch on 9 December, pending the fan test.",
+    ],
+  },
+];
+
+const SAMPLE_CSV_ROWS = [
+  ["Plant tag", "Site task", "Starts (IST)", "Gate (IST)"],
+  [
+    "AHU-07",
+    "Roof lift",
+    "2026-12-12T09:00:00+05:30",
+    "2026-12-10T12:00:00+05:30",
+  ],
+  ["AHU-07", "Startup test", "2026-12-16T10:00:00+05:30", ""],
+];
+
+function UploadSamples() {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium text-charcoal">
+        What to include
+      </p>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="space-y-2 rounded-control border border-border bg-ivory p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-charcoal">
+            <FileText className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
+            Text PDF · order and updates
+          </div>
+          <p className="text-xs text-muted">
+            A text-based purchase order naming the unit, supplier, contact, and
+            installer, plus any dated supplier note on a later page.
+          </p>
+          {SAMPLE_PDF_PAGES.map((page) => (
+            <div key={page.page} className="space-y-1">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
+                {page.page}
+              </p>
+              <pre className="overflow-x-auto whitespace-pre-wrap font-mono-num text-[11px] leading-relaxed text-charcoal">
+                {page.lines.join("\n")}
+              </pre>
+            </div>
+          ))}
+          <a
+            href={SAMPLE_PDF}
+            download="beta-order-and-update.pdf"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-amber hover:text-amber-hover"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Download sample PDF
+          </a>
+        </div>
+
+        <div className="space-y-2 rounded-control border border-border bg-ivory p-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-charcoal">
+            <FileSpreadsheet
+              className="h-3.5 w-3.5 text-amber"
+              aria-hidden="true"
+            />
+            CSV · site schedule
+          </div>
+          <p className="text-xs text-muted">
+            A header row, then one activity per row. Times use an offset, and a
+            blank cell is fine.
+          </p>
+          <div className="overflow-x-auto rounded-control border border-border">
+            <table className="w-full border-collapse text-left font-mono-num text-[11px]">
+              <thead>
+                <tr className="bg-surface-subtle text-charcoal">
+                  {SAMPLE_CSV_ROWS[0]?.map((cell) => (
+                    <th key={cell} className="px-2 py-1.5 font-medium">
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {SAMPLE_CSV_ROWS.slice(1).map((row, index) => (
+                  <tr key={index} className="border-t border-border">
+                    {row.map((cell, cellIndex) => (
+                      <td
+                        key={cellIndex}
+                        className="px-2 py-1.5 text-charcoal"
+                      >
+                        {cell || "—"}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <a
+            href={SAMPLE_CSV}
+            download="beta-site-schedule.csv"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-amber hover:text-amber-hover"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Download sample CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // A failed run reports its error in the run body, not as an HTTP error.
 function runFailure(error: ApiError): AmberError {
@@ -338,6 +464,8 @@ export function ImportFlowView() {
                 ))}
               </ul>
             )}
+
+            <UploadSamples />
 
             {trackingRunId && (
               <p role="status" className="text-xs font-medium text-amber">
