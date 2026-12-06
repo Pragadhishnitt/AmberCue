@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     portkey_documents_config_id: str = ""
     portkey_ingestion_config_id: str = ""
     portkey_ingestion_request_model: str = "gpt-4o-mini"
+    portkey_timeout_seconds: float = 30.0
+
+    # Import pipeline (PDF/CSV upload -> reviewable draft)
+    # Where uploaded originals are kept. Empty means backend/storage (the Docker volume).
+    import_storage_dir: str = ""
+    # "auto": use the Portkey ingestion Config when it is set, else pattern rules.
+    # "rules": never call a model. "model": fail the run if the model is unavailable.
+    import_extractor: str = "auto"
 
     # Security / Cookie settings
     allowed_origins: list[str] = ["http://localhost:5173"]

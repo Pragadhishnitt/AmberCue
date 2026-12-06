@@ -15,6 +15,7 @@ from typing import Any
 
 from cue.config import Settings
 from cue.facts import Activity, Booking, ClaimView, Delivery, EquipmentFacts, Responsibility, build_facts, slug, stems
+from cue.guards import contains
 from cue.store import Snapshot
 from cue.timeutil import fmt, fmt_day, fmt_when, iso
 
@@ -41,8 +42,11 @@ def _round(value: float) -> float:
 
 def quote(view: ClaimView, snap: Snapshot) -> str:
     """One line that shows a claim the way its source states it."""
-    for source_id in view.source_ids:
-        locator = snap.sources.get(source_id) or {}
+    # A claim can also cite the heading that names its unit. Quote the source that
+    # states the value, and fall back to the first source on record.
+    locators = [snap.sources.get(source_id) or {} for source_id in view.source_ids]
+    locators.sort(key=lambda loc: not contains(loc.get("excerpt") or loc.get("note"), view.value))
+    for locator in locators:
         kind = locator.get("kind")
         if kind == "message":
             message = snap.messages.get(locator.get("message_id", "")) or {}

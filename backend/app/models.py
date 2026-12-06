@@ -171,7 +171,8 @@ class Order(Base):
         String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
     )
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    supplier_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Nullable since 0007: an imported order may not name its supplier yet (contract: Order.supplier_id is string | null).
+    supplier_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     equipment_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
     source_ids: Mapped[list] = mapped_column(JSONB, nullable=False)
 
@@ -311,3 +312,33 @@ class Run(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
     result_ids: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     error: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+
+
+class ImportJob(Base):
+    """One upload of PDFs/CSVs and its reviewable draft.
+
+    The draft (sources, records, mappings, open questions) lives here and nowhere
+    else until it is confirmed, so an unconfirmed draft contributes no facts:
+    Cue reads the published tables only.
+    """
+
+    __tablename__ = "imports"
+
+    project_id: Mapped[str] = mapped_column(
+        String(64), ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    id: Mapped[str] = mapped_column(String(64), primary_key=True, default=lambda: _new_id("imp"))
+    status: Mapped[str] = mapped_column(String(16), nullable=False)  # processing | draft_ready | confirmed | failed
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    run_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+    documents: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    sources: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    records: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    mappings: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    open_questions: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    # Server-side bookkeeping that is not part of the public ImportDraft:
+    # generated record fingerprints, auto-generated question texts, extraction notes.
+    meta: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)

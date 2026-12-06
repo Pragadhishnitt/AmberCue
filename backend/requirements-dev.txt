@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.0
+httpx>=0.27
+# Only for tests/test_cue_reads_import.py and the R04 replay, which call the Cue package in-process.
+jsonschema>=4.18
+python-dotenv>=1.0.1

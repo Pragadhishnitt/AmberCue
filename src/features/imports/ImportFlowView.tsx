@@ -11,8 +11,15 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { getAmberApi } from "@/api/client";
+import { AmberError } from "@/api/errors";
 import { queryKeys } from "@/api/queryKeys";
-import type { DraftRecord, ImportDraft, Mapping, SourceRef } from "@/api/types";
+import type {
+  ApiError,
+  DraftRecord,
+  ImportDraft,
+  Mapping,
+  SourceRef,
+} from "@/api/types";
 import { useProjectContext } from "@/components/app/ProjectContext";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,6 +54,28 @@ const RECORD_GROUPS: Array<{
     kinds: ["commitment", "milestone", "dependency", "confirmation"],
   },
 ];
+
+// Field names the importer understands for a schedule column. Any other text is
+// kept as the manager's own name for the column.
+const MAPPING_FIELDS = [
+  "equipment_id",
+  "activity",
+  "starts_at",
+  "decision_deadline",
+  "responsible_party",
+  "installer",
+  "supplier",
+  "order_id",
+  "description",
+  "quantity",
+  "notes",
+];
+const MAPPING_FIELDS_LIST_ID = "import-mapping-fields";
+
+// A failed run reports its error in the run body, not as an HTTP error.
+function runFailure(error: ApiError): AmberError {
+  return new AmberError(error.retryable ? 503 : 422, error);
+}
 
 export function ImportFlowView() {
   const { importId } = useParams<{ importId?: string }>();
@@ -113,7 +142,7 @@ export function ImportFlowView() {
             clearInterval(timer);
             setTrackingRunId(null);
             setPendingImportId(null);
-            if (run.error) setUploadError(run.error);
+            if (run.error) setUploadError(runFailure(run.error));
           }
         })
         .catch(() => {
@@ -152,6 +181,15 @@ export function ImportFlowView() {
     }
   };
 
+  const savedDraft = draftQuery.data;
+  const hasUnsavedEdits =
+    savedDraft !== undefined &&
+    savedDraft.status === "draft_ready" &&
+    (JSON.stringify(records) !== JSON.stringify(savedDraft.records) ||
+      JSON.stringify(mappings) !== JSON.stringify(savedDraft.mappings) ||
+      JSON.stringify(openQuestions) !==
+        JSON.stringify(savedDraft.open_questions));
+
   const handleSaveDraft = async (): Promise<number | null> => {
     if (!importId) return null;
     setDraftError(null);
@@ -186,14 +224,22 @@ export function ImportFlowView() {
     if (!importId) return;
     setDraftError(null);
     setConfirming(true);
-    if (!confirmKeyRef.current) {
-      confirmKeyRef.current = createIdempotencyKey("confirm");
-    }
     try {
+      // Edits still on screen are part of what the manager is confirming, and a
+      // confirmed import can no longer be edited: save them first.
+      let version = draftVersion;
+      if (hasUnsavedEdits) {
+        const savedVersion = await handleSaveDraft();
+        if (savedVersion === null) return;
+        version = savedVersion;
+      }
+      if (!confirmKeyRef.current) {
+        confirmKeyRef.current = createIdempotencyKey("confirm");
+      }
       const accepted = await getAmberApi().confirmImport({
         project_id: project.id,
         import_id: importId,
-        body: { expected_version: draftVersion },
+        body: { expected_version: version },
         idempotencyKey: confirmKeyRef.current,
       });
       confirmKeyRef.current = null;
@@ -203,7 +249,7 @@ export function ImportFlowView() {
         run_id: accepted.run_id,
       });
       if (run.status === "failed" && run.error) {
-        setDraftError(run.error);
+        setDraftError(runFailure(run.error));
         return;
       }
       await queryClient.invalidateQueries({
@@ -373,7 +419,11 @@ export function ImportFlowView() {
               onClick={() => void handleConfirm()}
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {confirming ? "Confirming..." : `Confirm v${draftVersion}`}
+              {confirming
+                ? "Confirming..."
+                : hasUnsavedEdits
+                  ? "Save and confirm"
+                  : `Confirm v${draftVersion}`}
             </Button>
           </div>
         )}
@@ -387,7 +437,7 @@ export function ImportFlowView() {
       )}
 
       {(unmappedCount > 0 || flaggedCount > 0) && (
-        <div className="rounded-control border border-amber-border bg-amber-tint p-3 text-xs text-charcoal flex items-start gap-2">
+        <div className="rounded-control border border-amber-border bg-amber-tint p-3 text-xs text-ivory flex items-start gap-2">
           <AlertTriangle
             className="h-4 w-4 text-amber shrink-0 mt-0.5"
             aria-hidden="true"
@@ -397,7 +447,7 @@ export function ImportFlowView() {
               {unmappedCount} unmapped column(s) · {flaggedCount} record(s)
               flagged for review
             </p>
-            <p className="text-muted">
+            <p className="text-ivory/70">
               Review mappings and flagged values below, save your edits, then
               confirm the latest saved version.
             </p>
@@ -418,6 +468,11 @@ export function ImportFlowView() {
             <EmptyState title="No CSV column mappings in this draft." />
           ) : (
             <div className="space-y-2">
+              <datalist id={MAPPING_FIELDS_LIST_ID}>
+                {MAPPING_FIELDS.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
               {mappings.map((m, idx) => (
                 <div
                   key={`${m.document_id}-${m.column}-${idx}`}
@@ -428,6 +483,7 @@ export function ImportFlowView() {
                   </span>
                   <Input
                     aria-label={`Mapped field for ${m.column}`}
+                    list={MAPPING_FIELDS_LIST_ID}
                     value={m.field ?? ""}
                     disabled={isConfirmed}
                     placeholder="Unmapped (leave blank or enter field)"
