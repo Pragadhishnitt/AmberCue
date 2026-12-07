@@ -270,6 +270,19 @@ def _resolve_unit(
     return None, []
 
 
+def _order_sentence(order_id: str, tag: str, cites: list[Cite], lines: dict[tuple[str, int], list[str]]) -> Cite | None:
+    """The sentence, in a document the order already cites, that names both the order and the unit."""
+    documents = {c.document_id for c in cites}
+    for (document_id, page), page_lines in sorted(lines.items()):
+        if document_id not in documents:
+            continue
+        for line in page_lines:
+            for sentence in split_full_sentences(line):
+                if order_id in sentence and names_tag(sentence, tag):
+                    return Cite(document_id, page, norm_ws(sentence))
+    return None
+
+
 def _grounded(cites: list[Cite], pages: dict[tuple[str, int], str]) -> list[Cite]:
     """Keep only citations whose excerpt really is on the page they name."""
     kept: list[Cite] = []
@@ -319,8 +332,20 @@ def ground(facts: PdfFacts, pdfs: list[ParsedPdf]) -> PdfFacts:
             out.dropped += 1
     for o in facts.orders:
         cites = _grounded(o.cites, pages)
-        tags = [t for t in o.tags if t in quoted(cites)]
-        if cites and o.order_id in quoted(cites) and tags:
+        tags: list[str] = []
+        if cites and o.order_id in quoted(cites):
+            for t in o.tags:
+                if t in quoted(cites):
+                    tags.append(t)
+                    continue
+                # A model often cites only the order's heading. Accept the unit when a
+                # sentence of that document names both the order and the unit, and cite it.
+                covering = _order_sentence(o.order_id, t, cites, lines)
+                if covering:
+                    tags.append(t)
+                    if covering not in cites:
+                        cites.append(covering)
+        if tags:
             out.orders.append(OrderFact(o.order_id, tags, cites))
         else:
             out.dropped += 1

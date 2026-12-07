@@ -381,3 +381,24 @@ def test_this_equipment_and_a_scoping_clause_attach_the_unit():
     startup, lifting = ground(pdf_model.parse_answer(answer, {"d"}), [pdf]).responsibilities
     assert startup.unit == "CH-21" and startup.unit_cites == [Cite("d", 1, "The owner purchases CH-21.")]
     assert lifting.unit == "CH-21" and lifting.unit_cites == [Cite("d", 1, scope)]
+
+
+def test_order_cited_only_by_its_heading_keeps_the_unit_a_sentence_ties_to_it():
+    pdf = read_pdf("b", BETA_PDF.name, BETA_PDF.read_bytes())
+    covering = "PO-B204 covers one air handling unit AHU-07."
+
+    def orders(tags):
+        answer = {"orders": [{"order_id": "PO-B204", "tags": tags, "cites": [_cite("b", 1, "Purchase order PO-B204")]}]}
+        return ground(pdf_model.parse_answer(answer, {"b"}), [pdf])
+
+    # The heading alone does not name the unit, but a sentence of the document names both.
+    (order,) = orders(["AHU-07"]).orders
+    assert order.tags == ["AHU-07"]
+    assert order.cites == [Cite("b", 1, "Purchase order PO-B204"), Cite("b", 1, covering)]
+    # A unit the document never ties to this order is still refused.
+    refused = orders(["AHU-08"])
+    assert refused.orders == [] and refused.dropped == 1
+    # A real unit and an invented one: only the supported unit is kept.
+    (mixed,) = orders(["AHU-07", "AHU-08"]).orders
+    assert mixed.tags == ["AHU-07"]
+
